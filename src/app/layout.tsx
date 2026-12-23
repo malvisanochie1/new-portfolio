@@ -1,87 +1,42 @@
-import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import { ReactQueryProvider } from "@/components/query-provider";
-import { Toaster } from "react-hot-toast";
-import MomentumScrollProvider from "@/components/ui/MomentumScrollProvider";
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import { Footer } from '@/components/layout/Footer';
+import { Header } from '@/components/layout/Header';
+import { site } from '@/config/site';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const title = `${site.name}, ${site.role.toLowerCase()}`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://malvis-portfolio.vercel.app"),
-  title: {
-    default: "Chisom Malvis | Frontend Developer",
-    template: "%s | Chisom Malvis",
-  },
-  description:
-    "Frontend Developer specializing in modern web experiences with Next.js, React, and Tailwind CSS.",
-  keywords: ["frontend developer", "next.js", "react", "web developer", "portfolio"],
+  metadataBase: new URL(site.url),
+  title: { default: title, template: `%s | ${site.name}` },
+  description: site.description,
   openGraph: {
-    title: "Chisom Malvis | Frontend Developer",
-    description: "Maximize Your Business Potential with Custom Web Development Solutions",
-    url: "https://malvis-portfolio.vercel.app",
-    siteName: "Chisom Malvis Portfolio",
-    images: [{ url: "/home/Developer2.jpg" }],
+    title,
+    description: site.description,
+    url: '/',
+    siteName: site.name,
+    type: 'website',
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: title }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Chisom Malvis | Frontend Developer",
-    description: "Frontend Developer",
-  },
-  icons: {
-    icon: "/favicon.ico",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  twitter: { card: 'summary_large_image' },
 };
 
-// themeColor belongs in viewport, not metadata, per Next.js 13+ types
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#0a0a0a",
-};
+export const viewport: Viewport = { themeColor: '#e8edf2' };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const initialTheme = "dark";
-  const initialThemeStyle = { colorScheme: "dark" };
-
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={initialTheme} style={initialThemeStyle}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        suppressHydrationWarning
-      >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
+    <html lang="en">
+      <body>
+        <a
+          href="#work"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-snow"
         >
-          <ReactQueryProvider>
-            <MomentumScrollProvider>
-              <div id="smooth-wrapper">
-                <div id="smooth-content">{children}</div>
-                <Toaster position="top-right" />
-              </div>
-            </MomentumScrollProvider>
-          </ReactQueryProvider>
-        </ThemeProvider>
+          Skip to the projects
+        </a>
+        <Header />
+        {children}
+        <Footer />
       </body>
     </html>
   );
