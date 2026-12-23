@@ -1,144 +1,118 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
-import { DeviceFrame } from '@/components/ui/DeviceFrame';
 import { Film } from '@/components/ui/Film';
-import { Reveal } from '@/components/ui/Reveal';
+import { Mended } from '@/components/ui/Mended';
 import type { Project } from '@/content/project.types';
+import { deviceScreen, screenPath } from '@/features/stack/device-screen';
+import { layerKindFor } from '@/features/stack/layer-kind';
 import { ChallengeStory } from './ChallengeStory';
 import { FlowDiagram } from './FlowDiagram';
+import { ProjectStage } from './ProjectStage';
+import { Screens } from './Screens';
 import { Section } from './Section';
-import { SectionNav } from './SectionNav';
 
 interface CaseStudyProps {
   project: Project;
   next: Project;
 }
 
+const JUMPS = [
+  { href: '#problem', label: 'The problem' },
+  { href: '#screens', label: 'See it' },
+  { href: '#features', label: 'What it does' },
+  { href: '#decisions', label: 'Decisions' },
+  { href: '#stack', label: 'Tools and why' },
+  { href: '#challenges', label: 'What broke' },
+  { href: '#answers', label: 'Questions' },
+];
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
 export function CaseStudy({ project, next }: CaseStudyProps) {
+  const screen = deviceScreen(project);
   const facts = [
     { label: 'My part', value: project.role },
     { label: 'Runs on', value: project.platforms },
     { label: 'Year', value: project.year },
     { label: 'Status', value: project.status },
   ];
-  const wideScreens = project.screens.filter((screen) => screen.frame !== 'phone');
-  const phoneScreens = project.screens.filter((screen) => screen.frame === 'phone');
 
   return (
     <main style={{ '--accent': project.accent } as CSSProperties}>
-      <header className="bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--accent)_20%,var(--color-mist)),color-mix(in_srgb,var(--accent)_9%,var(--color-mist))_60%,var(--color-snow)_60%)] pt-32 md:pt-44">
-        <div className="shell grid gap-10 md:gap-14">
-          <div className="grid gap-5">
-            <h1 className="text-[clamp(3.25rem,12vw,10.5rem)] leading-[0.88] tracking-[-0.055em]">
-              {project.name}
-            </h1>
-            <p className="max-w-[28ch] font-display text-[clamp(1.5rem,3.2vw,2.6rem)] leading-[1.12] tracking-tight">
-              {project.tagline}
-            </p>
-          </div>
-          {project.links.length > 0 && (
-            <div className="flex flex-wrap gap-3">
-              {project.links.map((link, index) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`button ${index === 0 ? 'button-solid' : 'button-soft'}`}
-                >
-                  {link.label} <ArrowUpRight size={18} aria-hidden />
-                </a>
-              ))}
-            </div>
-          )}
-          <figure className="grid gap-4">
+      <ProjectStage
+        name={project.name}
+        tagline={project.tagline}
+        brief={project.brief}
+        accent={project.accent}
+        links={project.links}
+        screens={[{ src: screenPath(project, screen.file), accent: project.accent }]}
+        layers={project.stack.map((item) => layerKindFor(item.role))}
+        labels={[
+          { name: 'What people see' },
+          ...project.stack.map((item) => ({ name: item.name, detail: item.role })),
+        ]}
+        aspect={screen.width / screen.height}
+      />
+
+      <div data-sheet className="relative -mt-[100svh] bg-white">
+        <div className="shell grid gap-block pt-block">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+            {facts.map((fact) => (
+              <div key={fact.label} className="grid content-start gap-1.5">
+                <dt className="text-quiet">{fact.label}</dt>
+                <dd className="max-w-[26ch]">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <figure className="grid gap-5">
             <Film
               slug={project.slug}
               label={`A short film of ${project.name}. ${project.filmCaption}`}
               controllable
-              className="rounded-2xl shadow-[0_60px_100px_-60px_rgb(12_20_36/0.55)] md:rounded-[2rem]"
             />
-            <figcaption className="text-[0.95rem] text-slate">{project.filmCaption}</figcaption>
+            <figcaption className="text-quiet">{project.filmCaption}</figcaption>
           </figure>
+          <nav aria-label="On this page">
+            <ul className="flex flex-wrap gap-x-9 gap-y-3 text-lead">
+              {JUMPS.map((jump) => (
+                <li key={jump.href}>
+                  <a href={jump.href} className="drawn drawn-on pb-0.5">
+                    {jump.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </header>
 
-      <div className="shell grid gap-10 pt-16 md:pt-24 lg:grid-cols-[1fr_24rem] lg:gap-20">
-        <div className="grid content-start gap-4">
-          <h2 className="text-lg tracking-tight">The short version</h2>
-          <p className="max-w-[46ch] font-display text-[clamp(1.4rem,2.5vw,2.1rem)] leading-[1.3] tracking-tight">
-            {project.brief}
-          </p>
-        </div>
-        <dl className="grid h-fit border-b border-line">
-          {facts.map((fact) => (
-            <div
-              key={fact.label}
-              className="grid grid-cols-[6.5rem_1fr] gap-4 border-t border-line py-4"
-            >
-              <dt className="text-slate">{fact.label}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div className="shell grid gap-16 py-24 md:py-32 lg:grid-cols-[12rem_1fr] lg:gap-20">
-        <SectionNav />
-        <div className="grid min-w-0 gap-24 md:gap-32">
+        <div className="shell grid gap-section py-section">
           <Section id="problem" title="The problem">
-            <div className="grid max-w-[62ch] gap-5 text-lg">
+            <div className="grid max-w-[34em] gap-7 text-heading leading-[1.36]">
               {project.problem.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </Section>
-
           <Section id="overview" title={`What ${project.name} is`}>
-            <div className="grid max-w-[62ch] gap-5 text-lg">
+            <div className="grid max-w-[40em] gap-6 text-lead">
               {project.overview.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </Section>
+        </div>
 
-          <Section id="screens" title="See it">
-            <div className="grid gap-12">
-              {wideScreens.map((screen) => (
-                <figure key={screen.file} className="grid gap-4">
-                  <div className={screen.height > screen.width ? 'max-w-lg' : ''}>
-                    <DeviceFrame slug={project.slug} screen={screen} />
-                  </div>
-                  <figcaption className="text-[0.95rem] text-slate">{screen.caption}</figcaption>
-                </figure>
-              ))}
-              {phoneScreens.length > 0 && (
-                <ul className="-mx-5 flex snap-x gap-6 overflow-x-auto px-5 pb-10 md:mx-0 md:grid md:grid-cols-3 md:gap-10 md:overflow-visible md:px-0">
-                  {phoneScreens.map((screen) => (
-                    <li
-                      key={screen.file}
-                      className="w-[62vw] shrink-0 snap-center sm:w-64 md:w-auto"
-                    >
-                      <figure className="grid gap-4">
-                        <DeviceFrame slug={project.slug} screen={screen} />
-                        <figcaption className="text-[0.95rem] text-slate">
-                          {screen.caption}
-                        </figcaption>
-                      </figure>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </Section>
+        <Screens project={project} />
 
+        <div className="shell grid gap-section py-section">
           <Section id="features" title="What it does">
-            <ul className="grid gap-x-12 gap-y-9 sm:grid-cols-2">
+            <ul className="grid gap-x-[clamp(2rem,5vw,6rem)] gap-y-12 sm:grid-cols-2">
               {project.features.map((feature) => (
-                <li key={feature.title} className="grid content-start gap-1.5">
-                  <h3 className="text-xl leading-snug tracking-tight">{feature.title}</h3>
-                  <p className="text-slate">{feature.body}</p>
+                <li key={feature.title} className="grid content-start gap-2.5">
+                  <h3 className="text-lead leading-snug">{feature.title}</h3>
+                  <p className="max-w-[42ch] text-quiet">{feature.body}</p>
                 </li>
               ))}
             </ul>
@@ -149,93 +123,83 @@ export function CaseStudy({ project, next }: CaseStudyProps) {
           </Section>
 
           <Section id="decisions" title="The decisions, and why">
-            <ul className="border-b border-line">
+            <ul className="grid gap-12">
               {project.decisions.map((decision) => (
                 <li
                   key={decision.chose}
-                  className="grid gap-3 border-t border-line py-7 md:grid-cols-2 md:gap-12"
+                  className="grid gap-3 sm:grid-cols-2 sm:gap-[clamp(2rem,5vw,6rem)]"
                 >
-                  <h3 className="text-xl leading-snug tracking-tight md:text-2xl">
+                  <h3 className="text-lead leading-snug">
                     {decision.chose}
-                    <span className="block pt-1 font-sans text-base font-normal tracking-normal text-slate">
-                      instead of {decision.over.charAt(0).toLowerCase() + decision.over.slice(1)}
-                    </span>
+                    <span className="block text-quiet">instead of {lowerFirst(decision.over)}</span>
                   </h3>
-                  <p className="text-slate">{decision.why}</p>
+                  <p className="max-w-[42ch] text-quiet">{decision.why}</p>
                 </li>
               ))}
             </ul>
           </Section>
 
           <Section id="stack" title="The tools, and why each one">
-            <dl className="border-b border-line">
+            <dl className="grid gap-12">
               {project.stack.map((item) => (
                 <div
                   key={item.name}
-                  className="grid gap-2 border-t border-line py-6 md:grid-cols-2 md:gap-12"
+                  className="grid gap-3 sm:grid-cols-2 sm:gap-[clamp(2rem,5vw,6rem)]"
                 >
-                  <dt>
-                    <span className="font-display text-xl leading-snug font-semibold tracking-tight">
-                      {item.name}
-                    </span>
-                    <span className="block text-slate">{item.role}</span>
+                  <dt className="text-lead leading-snug">
+                    {item.name}
+                    <span className="block text-quiet">{item.role}</span>
                   </dt>
-                  <dd className="text-slate">{item.why}</dd>
+                  <dd className="max-w-[42ch] text-quiet">{item.why}</dd>
                 </div>
               ))}
-            </dl>
-          </Section>
-
-          <Section id="challenges" title="What broke, and how I fixed it">
-            <div className="grid gap-6">
-              {project.challenges.map((challenge) => (
-                <Reveal key={challenge.title}>
-                  <ChallengeStory challenge={challenge} />
-                </Reveal>
-              ))}
-            </div>
-          </Section>
-
-          <Section id="answers" title="Questions I would expect">
-            <dl className="grid gap-9">
-              {project.answers.map((item) => (
-                <div key={item.question} className="grid max-w-[62ch] gap-2">
-                  <dt className="font-display text-xl leading-snug font-semibold tracking-tight">
-                    {item.question}
-                  </dt>
-                  <dd className="text-slate">{item.answer}</dd>
-                </div>
-              ))}
-              <div className="grid max-w-[62ch] gap-2">
-                <dt className="font-display text-xl leading-snug font-semibold tracking-tight">
-                  Where does it stand today?
-                </dt>
-                <dd className="text-slate">{project.standing}</dd>
-              </div>
             </dl>
           </Section>
         </div>
-      </div>
 
-      <Link
-        href={`/work/${next.slug}`}
-        className="group block bg-[color-mix(in_srgb,var(--next)_16%,var(--color-mist))]"
-        style={{ '--next': next.accent } as CSSProperties}
-      >
-        <span className="shell flex items-center justify-between gap-8 py-16 md:py-24">
-          <span className="grid gap-3">
-            <span className="text-slate">Next project</span>
-            <span className="font-display text-[clamp(2.5rem,8vw,6.5rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
+        <section
+          id="challenges"
+          className="studio overflow-x-clip py-section"
+          style={{ '--glow': project.accent } as CSSProperties}
+        >
+          <div className="shell grid gap-section">
+            <h2 className="max-w-[12ch] text-title">
+              <Mended text="What broke, and how I fixed it" />
+            </h2>
+            {project.challenges.map((challenge) => (
+              <ChallengeStory key={challenge.title} challenge={challenge} />
+            ))}
+          </div>
+        </section>
+
+        <div className="shell py-section">
+          <Section id="answers" title="Questions I would expect">
+            <dl className="grid gap-12">
+              {[
+                ...project.answers,
+                { question: 'Where does it stand today?', answer: project.standing },
+              ].map((item) => (
+                <div key={item.question} className="grid max-w-[44em] gap-3">
+                  <dt className="text-lead leading-snug">{item.question}</dt>
+                  <dd className="text-quiet">{item.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
+        </div>
+
+        <Link
+          href={`/work/${next.slug}`}
+          className="group block border-t border-line pt-9 pb-section md:pt-12"
+        >
+          <span className="shell grid gap-block">
+            <span className="text-quiet">Next project</span>
+            <span className="text-[clamp(3.5rem,13vw,15rem)] leading-none tracking-[-0.02em] transition-transform duration-1000 ease-weight group-hover:translate-x-[2vw]">
               {next.name}
             </span>
           </span>
-          <ArrowRight
-            className="size-9 shrink-0 transition-transform duration-700 ease-calm group-hover:translate-x-3 md:size-14"
-            strokeWidth={1.5}
-            aria-hidden
-          />
-        </span>
-      </Link>
+        </Link>
+      </div>
     </main>
   );
 }

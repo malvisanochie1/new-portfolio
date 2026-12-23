@@ -11,7 +11,8 @@ export const letsfly: Project = {
   status: 'Working end to end in test mode',
   role: 'Design, app, API and voice assistant',
   platforms: 'Android, iOS and web',
-  accent: '#7A3FE0',
+  accent: '#7C45F0',
+  device: 'home',
   links: [],
   brief:
     'LetsFly puts a travel agent behind one gold button. You speak, it searches, recommends and books. The hard part was making a talking assistant safe enough to spend money, so the assistant can suggest a payment but can never make one by itself.',

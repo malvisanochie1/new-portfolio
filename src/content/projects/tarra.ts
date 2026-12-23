@@ -11,7 +11,8 @@ export const tarra: Project = {
   status: 'Concept with working checkout',
   role: 'Design, 3D, sound and build',
   platforms: 'Web',
-  accent: '#8A5630',
+  accent: '#B06A34',
+  device: 'seed',
   links: [],
   brief:
     'Tarra tells the whole life of a coffee bean in one scroll, from real-time 3D into film, and ends in a shop with live prices. It was an exercise in making a long story feel like one continuous shot, and in connecting it to a real store.',

@@ -6,39 +6,40 @@
 
 **Thirteen projects, each told in full: the problem, the decisions, what broke and how it was fixed.**
 
-![Next.js](https://img.shields.io/badge/Next.js-16-0C1424)
-![React](https://img.shields.io/badge/React-19-0C1424)
-![Three.js](https://img.shields.io/badge/Three.js-WebGL-0C1424)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-0C1424)
-![Version](https://img.shields.io/badge/version-2.0.0-0FA37F)
+![Next.js](https://img.shields.io/badge/Next.js-16-141517)
+![React](https://img.shields.io/badge/React-19-141517)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL-141517)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-141517)
+![Version](https://img.shields.io/badge/version-3.0.0-4C7DFF)
 
-<img src="docs/screenshots/walk.webp" width="860" alt="The walk, stopped at Asambodo" />
+<img src="docs/screenshots/home.webp" width="860" alt="The opening: a phone made of glass layers, with the name in front of it" />
 
 </div>
 
 ## About
 
-A portfolio for people who want to know how something was built, not only how it looks. Visitors can walk through six projects in a calm 3D space, or go straight to the full list.
+A portfolio for people who want to know how something was built, not only how it looks. The site is about full stack work, so it opens with a full stack: one device that comes apart into its layers as you scroll, then becomes each project in turn.
 
 ## Features
 
-|                                                                               |                                                                                                                                      |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/screenshots/home.webp" width="420" alt="The entrance" />       | **A walk through the work.** Scrolling moves the camera from project to project. The light takes on each project's colour.           |
-| <img src="docs/screenshots/case-study.webp" width="420" alt="A case study" /> | **Case studies that answer the interview.** Problem, features, decisions, tools, challenges and fixes, in the same order every time. |
+|                                                                                    |                                                                                                                                                                                                 |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/apart.webp" width="420" alt="The device taken apart" /> | **A device that opens.** Scrolling separates the screen, interface, rules, data and machine, then puts them back together as the next project.                                                  |
+| <img src="docs/screenshots/case-study.webp" width="420" alt="A case study" />      | **Case studies that answer the interview.** Each device opens to show the real tools behind it. Below are the problem, features, decisions, challenges and fixes, in the same order every time. |
 
 - **A film for every project**, silent and looping, loaded only when it is on screen.
 - **Light by default.** The 3D scene loads after the page is readable and lowers its resolution on slower devices.
-- **Works without motion or WebGL.** Visitors who prefer less motion get a still entrance and every project below it.
+- **Works without motion or WebGL.** Visitors who prefer less motion get the same scenes without movement, and older browsers get flat screens.
 
 ## Tech stack
 
-| Layer   | Technology                                                   |
-| ------- | ------------------------------------------------------------ |
-| Site    | Next.js 16 (App Router, fully static), React 19, TypeScript  |
-| 3D      | Three.js, with geometry built in code                        |
-| Styling | Tailwind CSS 4, Funnel Display and Funnel Sans (self-hosted) |
-| Hosting | Vercel                                                       |
+| Layer   | Technology                                                  |
+| ------- | ----------------------------------------------------------- |
+| Site    | Next.js 16 (App Router, fully static), React 19, TypeScript |
+| 3D      | Three.js, with every shape and engraving drawn in code      |
+| Styling | Tailwind CSS 4, Instrument Sans (self-hosted)               |
+| Scroll  | Lenis, for mouse and trackpad only                          |
+| Hosting | Vercel                                                      |
 
 ## Project structure
 
@@ -49,8 +50,8 @@ src/
 ├── config/               name, links and contact details
 ├── content/              every word about every project, typed
 └── features/
-    ├── journey/          the 3D walk
-    ├── home/             project list, problems solved, about
+    ├── stack/            the 3D device and how scrolling moves it
+    ├── home/             opening scene, project list, problems solved, about
     └── case-study/       the project pages
 public/projects/          screenshots and films, one folder per project
 archive/original-design/  the first version of this site, kept for reference
@@ -72,6 +73,6 @@ npm run dev      # http://localhost:3000
 
 ## Adding a project
 
-1. Copy a file in `src/content/projects/` and fill in every field.
+1. Copy a file in `src/content/projects/` and fill in every field. `device` is the screenshot shown on the 3D device.
 2. Add its screenshots, `film.mp4`, `poster.webp` and `share.jpg` to `public/projects/<slug>/`.
 3. Add it to the list in `src/content/projects/index.ts`.

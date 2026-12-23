@@ -11,7 +11,8 @@ export const vidsof: Project = {
   status: 'Early version working',
   role: 'Design, app, API and workers',
   platforms: 'Android and iOS',
-  accent: '#5A52EA',
+  accent: '#4B5CF0',
+  device: 'voiceover-form',
   links: [],
   brief:
     'Video tools assume a strong computer. Vidsof is for students who have a modest Android phone and nothing else. The first working part turns a script into a natural voiceover through a fair queue, so a weak phone gets the same result as a strong one.',

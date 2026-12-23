@@ -64,7 +64,7 @@ export function Film({ slug, label, controllable = false, className = '' }: Film
         <button
           type="button"
           onClick={togglePlayback}
-          className="absolute right-4 bottom-4 grid size-12 place-items-center rounded-full bg-white/85 text-ink shadow-[0_8px_24px_-8px_rgb(12_20_36/0.4)] backdrop-blur transition-transform duration-500 ease-calm active:scale-95"
+          className="absolute right-4 bottom-4 grid size-12 place-items-center rounded-full bg-white text-ink transition-transform duration-500 ease-land hover:scale-105 active:scale-95 md:right-7 md:bottom-7"
           aria-label={isPlaying ? 'Pause the film' : 'Play the film'}
         >
           {isPlaying ? <Pause size={18} /> : <Play size={18} className="translate-x-px" />}

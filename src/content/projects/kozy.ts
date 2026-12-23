@@ -11,7 +11,8 @@ export const kozy: Project = {
   status: 'Built and tested on Android',
   role: 'Design, app, API and voice assistant',
   platforms: 'Android, iOS and web',
-  accent: '#5B3DF5',
+  accent: '#5A43F2',
+  device: 'home',
   links: [],
   brief:
     'Kozy is a booking app for shortlets in Lagos. You can browse by hand or talk to an assistant, and both use the same live calendar. Two guests can never hold the same night, because the database itself refuses.',

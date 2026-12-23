@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { Mended } from '@/components/ui/Mended';
 import type { Challenge } from '@/content/project.types';
 
 export function ChallengeStory({ challenge }: { challenge: Challenge }) {
@@ -9,35 +9,29 @@ export function ChallengeStory({ challenge }: { challenge: Challenge }) {
   ];
 
   return (
-    <article className="grid gap-7 rounded-3xl bg-white p-6 shadow-[inset_0_0_0_1px_rgb(12_20_36/0.08)] md:gap-9 md:p-10">
-      <h3 className="max-w-[24ch] text-[clamp(1.6rem,3vw,2.4rem)] leading-[1.1]">
-        {challenge.title}
+    <article className="grid gap-10 border-t border-white/15 pt-10 md:gap-16 md:pt-14">
+      <h3 className="max-w-[20ch] text-[clamp(1.875rem,4vw,4.25rem)] leading-[1.08]">
+        <Mended text={challenge.title} />
       </h3>
-      <dl className="grid gap-6">
+      <dl className="grid gap-9 md:grid-cols-3 md:gap-[clamp(1.5rem,4vw,5rem)]">
         {parts.map((part) => (
-          <div key={part.label} className="grid gap-1.5 md:grid-cols-[10rem_1fr] md:gap-6">
-            <dt className="font-semibold">{part.label}</dt>
-            <dd className="max-w-[62ch] text-slate">{part.text}</dd>
+          <div key={part.label} className="grid content-start gap-3">
+            <dt>{part.label}</dt>
+            <dd className="text-white/65">{part.text}</dd>
           </div>
         ))}
       </dl>
       {challenge.before && challenge.after && (
-        <div className="grid items-stretch gap-2 sm:grid-cols-[1fr_auto_1fr] sm:gap-4">
-          <div className="grid content-center gap-1 rounded-2xl bg-mist p-5">
-            <span className="text-sm text-slate">Before</span>
-            <span className="font-display text-lg leading-snug font-medium text-slate line-through decoration-1">
-              {challenge.before}
-            </span>
+        <dl className="grid gap-6 text-heading md:grid-cols-2 md:gap-[clamp(1.5rem,4vw,5rem)]">
+          <div className="grid gap-2">
+            <dt className="text-body text-white/50">Before</dt>
+            <dd className="text-white/45 line-through decoration-1">{challenge.before}</dd>
           </div>
-          <ArrowRight
-            className="mx-auto rotate-90 self-center text-[var(--accent)] sm:rotate-0"
-            aria-hidden
-          />
-          <div className="grid content-center gap-1 rounded-2xl bg-[color-mix(in_srgb,var(--accent)_16%,white)] p-5">
-            <span className="text-sm text-slate">After</span>
-            <span className="font-display text-lg leading-snug font-medium">{challenge.after}</span>
+          <div className="grid gap-2">
+            <dt className="text-body text-white/50">After</dt>
+            <dd className="text-[color-mix(in_srgb,var(--accent)_62%,white)]">{challenge.after}</dd>
           </div>
-        </div>
+        </dl>
       )}
     </article>
   );

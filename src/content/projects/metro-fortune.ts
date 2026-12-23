@@ -11,7 +11,8 @@ export const metroFortune: Project = {
   status: 'Built for a business in Asaba',
   role: 'Design, build and content system',
   platforms: 'Web',
-  accent: '#B98A0E',
+  accent: '#D19A14',
+  device: 'calculator',
   links: [],
   brief:
     'Metro Fortune runs three businesses that customers knew separately. I brought them under one site, made every page lead to a WhatsApp chat with the message already written, and gave the owner a simple editor for the content.',

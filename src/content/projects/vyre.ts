@@ -11,7 +11,8 @@ export const vyre: Project = {
   status: 'Concept, complete',
   role: 'Design, 3D and build',
   platforms: 'Web',
-  accent: '#D3154F',
+  accent: '#E01A5B',
+  device: 'carousel',
   links: [],
   brief:
     'VYRE is a made-up brand I used to learn real-time 3D properly. You spin a carousel of cans, pick a flavour, and that can travels with you through the page. There are no models or images to download, because the code builds everything.',

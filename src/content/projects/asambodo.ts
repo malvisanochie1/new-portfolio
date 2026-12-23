@@ -11,7 +11,8 @@ export const asambodo: Project = {
   status: 'Live',
   role: 'Design, frontend and backend',
   platforms: 'Web, phone to desktop',
-  accent: '#0FA37F',
+  accent: '#14B383',
+  device: 'talk',
   links: [{ label: 'Open Asambodo', href: 'https://asambodo.vercel.app' }],
   brief:
     'I needed a CV and could not find a clean, free builder, and a friend had the same problem. So I built one that interviews you like the person at a cyber café would, then writes the CV from your own facts. It has 200 designs, exports PDF and Word, and checks in code that nothing was made up.',

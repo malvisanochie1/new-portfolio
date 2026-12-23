@@ -11,7 +11,8 @@ export const selit: Project = {
   status: 'Live',
   role: 'Design, web, mobile and database',
   platforms: 'Web, Android and iOS',
-  accent: '#1FA34A',
+  accent: '#58B52F',
+  device: 'app-home',
   links: [
     { label: 'Open Selit', href: 'https://selit-kappa.vercel.app' },
     { label: 'Read the code', href: 'https://github.com/malvisanochie1/selit' },

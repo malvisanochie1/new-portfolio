@@ -1,19 +1,40 @@
 import { featuredProjects } from '@/content/projects';
 import { About } from '@/features/home/About';
+import { HomeStage } from '@/features/home/HomeStage';
 import { ProblemsSolved } from '@/features/home/ProblemsSolved';
 import { ProjectIndex } from '@/features/home/ProjectIndex';
-import { Journey } from '@/features/journey/Journey';
-import { toStation } from '@/features/journey/to-station';
+import { deviceScreen, screenPath } from '@/features/stack/device-screen';
 
-const stations = featuredProjects.map(toStation);
+const PHONE_ASPECT = 390 / 844;
+const ENTRANCE_ACCENT = '#4C7DFF';
+
+const stageProjects = featuredProjects.map((project) => ({
+  slug: project.slug,
+  name: project.name,
+  summary: project.summary,
+  kind: project.kind,
+  status: project.status,
+  accent: project.accent,
+  liveUrl: project.links.find((link) => link.label.startsWith('Open'))?.href,
+}));
+
+const projectScreens = featuredProjects.map((project) => ({
+  src: screenPath(project, deviceScreen(project).file),
+  accent: project.accent,
+}));
+
+const screens = [{ src: projectScreens[0].src, accent: ENTRANCE_ACCENT }, ...projectScreens];
 
 export default function HomePage() {
   return (
     <main>
-      <Journey stations={stations} />
-      <ProjectIndex />
-      <ProblemsSolved />
-      <About />
+      <HomeStage projects={stageProjects} screens={screens} aspect={PHONE_ASPECT} />
+      {/* A white sheet that slides up over the studio. */}
+      <div data-sheet className="relative -mt-[100svh] bg-white">
+        <ProjectIndex />
+        <ProblemsSolved />
+        <About />
+      </div>
     </main>
   );
 }

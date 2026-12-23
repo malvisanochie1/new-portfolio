@@ -11,7 +11,8 @@ export const welcheq: Project = {
   status: 'Live demo, preparing for launch',
   role: 'Design, app, API and database',
   platforms: 'Android, iOS and desktop web',
-  accent: '#1C8C87',
+  accent: '#1E9DB3',
+  device: 'patient',
   links: [
     { label: 'Open Welcheq', href: 'https://welcheq-web.onrender.com' },
     { label: 'Read the code', href: 'https://github.com/malvisanochie1/Welcheq' },

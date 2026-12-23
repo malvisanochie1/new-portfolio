@@ -11,7 +11,8 @@ export const callTime: Project = {
   status: 'In active development',
   role: 'System design, frontend, backend and infrastructure',
   platforms: 'Linux app, web dashboard, GPU worker',
-  accent: '#F07A6E',
+  accent: '#F2685A',
+  device: 'phone',
   links: [],
   brief:
     'Call Time is for agencies whose creators stream as characters. The creator presses Start on a normal laptop, and a GPU in Europe animates the character and converts the voice, live. I designed the whole system: the desktop app, the GPU worker, the dashboard, and the consent, cost and security rules around them.',
@@ -170,12 +171,12 @@ export const callTime: Project = {
     'The dashboard is running, and both engines are tested with the real models on every change. The Windows installer and longer live GPU testing come next.',
   screens: [
     {
-      file: 'control-panel',
+      file: 'phone',
       alt: 'The Call Time desktop control panel',
       caption: 'The creator’s whole app: choose a camera, press Start',
-      frame: 'plain',
-      width: 1240,
-      height: 1430,
+      frame: 'phone',
+      width: 780,
+      height: 1688,
     },
     {
       file: 'characters',

@@ -11,7 +11,8 @@ export const gbemibakes: Project = {
   status: 'Live',
   role: 'Design, website, API and owner tools',
   platforms: 'Web',
-  accent: '#C8202B',
+  accent: '#D8232F',
+  device: 'order-treats',
   links: [
     { label: 'Open GbemiBakes', href: 'https://gbemibake.vercel.app' },
     { label: 'Read the code', href: 'https://github.com/malvisanochie1/gbemibake' },

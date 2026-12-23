@@ -56,6 +56,8 @@ export interface Project {
   role: string;
   platforms: string;
   accent: string;
+  /** The screen shown on the 3D device. */
+  device: string;
   links: ProjectLink[];
   /** The whole project in three sentences, for a reader in a hurry. */
   brief: string;

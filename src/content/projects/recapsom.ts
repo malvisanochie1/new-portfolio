@@ -11,7 +11,8 @@ export const recapsom: Project = {
   status: 'In use',
   role: 'Pipeline, app and automation',
   platforms: 'Android, web and Telegram',
-  accent: '#C98A1B',
+  accent: '#E39A1F',
+  device: 'studio',
   links: [{ label: 'Read the app code', href: 'https://github.com/malvisanochie1/Recapsom' }],
   brief:
     'Making one film recap by hand means watching, writing, recording, cutting and captioning. Recapsom does that work in the cloud and sends back finished videos in three shapes. The difficult part was making the footage show exactly what the narrator is saying at that moment.',
