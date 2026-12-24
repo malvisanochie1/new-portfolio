@@ -1,6 +1,5 @@
-import Link from 'next/link';
-import { Film } from '@/components/ui/Film';
 import { projects } from '@/content/projects';
+import { ProjectCard } from './ProjectCard';
 
 export function ProjectIndex() {
   return (
@@ -16,23 +15,16 @@ export function ProjectIndex() {
       <ul className="grid gap-x-[clamp(1.5rem,4vw,5rem)] gap-y-block md:grid-cols-2">
         {projects.map((project, index) => (
           <li key={project.slug} className={index % 2 ? 'md:translate-y-[9vw]' : ''}>
-            <Link href={`/work/${project.slug}`} className="group block">
-              <div className="overflow-hidden">
-                <Film
-                  slug={project.slug}
-                  label={`${project.name} in use`}
-                  className="transition-transform duration-[1400ms] ease-land group-hover:scale-[1.035]"
-                />
-              </div>
-              <div className="grid gap-3 pt-7">
-                <h3 className="w-fit text-heading">
-                  <span className="drawn pb-1 group-hover:bg-[length:100%_1px] group-hover:bg-left-bottom">
-                    {project.name}
-                  </span>
-                </h3>
-                <p className="max-w-[50ch] text-quiet">{project.summary}</p>
-              </div>
-            </Link>
+            <ProjectCard
+              index={index}
+              slug={project.slug}
+              name={project.name}
+              summary={project.summary}
+              kind={project.kind}
+              status={project.status}
+              platforms={project.platforms}
+              accent={project.accent}
+            />
           </li>
         ))}
       </ul>
