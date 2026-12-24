@@ -134,7 +134,7 @@ export function HomeStage({ projects, screens, aspect }: HomeStageProps) {
   return (
     <section
       ref={trackRef}
-      aria-label="Introduction"
+      aria-label="Introduction and six projects"
       className="studio"
       style={
         {
