@@ -316,6 +316,47 @@
   }
 }
 
+/* A stop on the road: a dot on a line, with the current one lit. */
+.road-stop {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  border-left: 1px solid var(--color-line);
+  padding: 0 1.5rem 2.5rem 1.75rem;
+}
+
+.road-dot {
+  position: absolute;
+  top: 0.3rem;
+  left: -0.3125rem;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+
+.road-stop[data-current='true'] .road-dot {
+  background: var(--color-ink);
+  box-shadow:
+    0 0 0 1px var(--color-ink),
+    0 0 0 0.4rem rgb(20 21 23 / 0.08);
+}
+
+@media (width >= 48rem) {
+  .road-stop {
+    border-top: 1px solid var(--color-line);
+    border-left: 0;
+    padding: 2.25rem 2rem 0 0;
+  }
+
+  .road-dot {
+    top: -0.3125rem;
+    left: 0;
+  }
+}
+
 /* A project card: a dark display with a rim of the project's colour, which leans to the pointer. */
 .work-card {
   display: grid;
