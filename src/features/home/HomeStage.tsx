@@ -41,6 +41,7 @@ const LABELS = [
 ];
 /** The layer in the light while each way of working is described. */
 const APPROACH_FOCUS = [0, 3, 4, -1];
+const HEADLINE = 'I build the screen people touch, and everything behind it.';
 const FIRST_PROJECT_STOP = approach.length + 1;
 const STOP_LENGTH = 0.95;
 const FULL_TURN = Math.PI * 2;
@@ -52,8 +53,10 @@ function createPoses(projectCount: number, isPortrait: boolean): StackPose[] {
   const apart: StackPose = isPortrait
     ? { ...upright, open: 0.92, recline: 1, x: -0.72, y: 1.1, scale: 0.54 }
     : { ...upright, open: 1, recline: 1, x: -2.25, y: 0, scale: 0.94 };
+  // The opening keeps the device to the right, so the headline has the left half to itself.
+  const opening: StackPose = isPortrait ? upright : { ...upright, x: 1.85, y: 0.05, scale: 0.98 };
   return [
-    upright,
+    opening,
     ...APPROACH_FOCUS.map((focus) => ({ ...apart, focus })),
     ...Array.from({ length: projectCount }, (_, index) => ({
       ...upright,
@@ -92,7 +95,7 @@ export function HomeStage({ projects, screens, aspect }: HomeStageProps) {
 
   const lastStop = FIRST_PROJECT_STOP + projectCount - 1;
   const currentProject = projects[stop - FIRST_PROJECT_STOP];
-  const isNameShown = stop === 0 || Boolean(currentProject);
+  const isNameShown = Boolean(currentProject);
 
   function goTo(target: number) {
     const track = trackRef.current;
@@ -135,15 +138,13 @@ export function HomeStage({ projects, screens, aspect }: HomeStageProps) {
             aria-hidden
             className="absolute inset-x-0 bottom-0 h-[64%] bg-[linear-gradient(to_top,#141517_30%,rgb(20_21_23/0.8)_72%,transparent)] md:hidden"
           />
-          <div className="shell relative flex h-full flex-col justify-end gap-7 pb-8 md:gap-0 md:pb-8">
-            <h1 className="order-1 text-center text-[23vw] leading-[0.92] whitespace-nowrap md:order-2 md:text-display">
-              <RisingText text={site.name} start={350} breaksOnPhone />
-            </h1>
-            <div className="order-2 flex flex-col justify-between gap-6 md:order-1 md:mb-[8vh] md:flex-row md:items-end">
-              <p className="text-lead md:max-w-[21ch]">
-                {site.role} who builds the full stack. I write down what broke, and how I fixed it.
-              </p>
-              <div className="flex flex-wrap gap-3 md:flex-col md:items-end">
+          <div className="shell grid-page relative h-full content-end pb-9 md:content-center md:pb-0">
+            <div className="grid gap-7 md:gap-9 lg:col-span-7">
+              <p className="text-white/65">{site.role} who builds the full stack</p>
+              <h1 className="max-w-[16ch] text-[clamp(2.4rem,9.6vw,3.2rem)] leading-[1.06] md:text-[clamp(3rem,5.4vw,5.75rem)] md:leading-[1.03]">
+                <RisingText text={HEADLINE} start={350} />
+              </h1>
+              <div className="flex flex-wrap gap-3">
                 <button type="button" onClick={() => goTo(1)} className="button button-white">
                   Take it apart
                 </button>
