@@ -78,6 +78,26 @@
     border-radius: 4px;
   }
 
+  /* A slim scrollbar that stays out of the way. */
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--bar, rgb(125 129 138 / 0.6)) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--bar, rgb(125 129 138 / 0.6));
+  }
+
   ::selection {
     background: #4c7dff;
     color: #fff;
@@ -316,45 +336,175 @@
   }
 }
 
-/* A stop on the road: a dot on a line, with the current one lit. */
-.road-stop {
+/* The about panel: a dark studio card whose glow follows the plate that is lifted. */
+.about-panel {
+  display: grid;
+  gap: clamp(3rem, 6vw, 6rem);
+  border-radius: clamp(1.25rem, 2.4vw, 2.5rem);
+  padding: clamp(1.5rem, 4.6vw, 5rem);
+  --pool-x: 74%;
+}
+
+/* A stack of glass plates seen from above and to one side. */
+.plates {
+  display: grid;
+  place-items: center;
+  height: clamp(19rem, 30vw, 27rem);
+  perspective: 1400px;
+}
+
+.plates-tilt {
+  position: relative;
+  width: clamp(11rem, 17vw, 15rem);
+  aspect-ratio: 1;
+  transform: rotateX(58deg) rotateZ(-40deg);
+  transform-style: preserve-3d;
+  animation: sway 9s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    transform: rotateX(58deg) rotateZ(-46deg);
+  }
+  to {
+    transform: rotateX(58deg) rotateZ(-34deg);
+  }
+}
+
+.plate {
+  --lift: 0px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end start;
+  border-radius: 18%;
+  padding: 12%;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color) 92%, white),
+    color-mix(in srgb, var(--color) 70%, #141517)
+  );
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.35),
+    inset 0 0 2.5rem rgb(255 255 255 / 0.14),
+    0 0 3rem -0.5rem color-mix(in srgb, var(--color) 70%, transparent);
+  opacity: 0.5;
+  transform: translateZ(calc(var(--level) * clamp(2.1rem, 3.3vw, 3rem) + var(--lift)));
+  transition:
+    transform 0.9s var(--ease-land),
+    opacity 0.6s var(--ease-land);
+}
+
+.plate[data-active='true'] {
+  --lift: 1.6rem;
+  opacity: 1;
+}
+
+.plate .hud {
+  color: #fff;
+  font-size: 0.8125rem;
+}
+
+.skill {
+  display: grid;
+  width: 100%;
+  border-radius: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  color: rgb(255 255 255 / 0.55);
+  transition:
+    background 0.5s var(--ease-land),
+    color 0.5s var(--ease-land);
+}
+
+.skill[data-active='true'] {
+  background: rgb(255 255 255 / 0.07);
+  color: #fff;
+}
+
+.skill-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 0.8rem var(--color);
+}
+
+/* The tools open under the active layer, and close again without a jump. */
+.skill-tools {
+  display: grid;
+  grid-template-rows: 0fr;
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.7);
+  transition: grid-template-rows 0.6s var(--ease-land);
+}
+
+.skill-tools > span {
+  overflow: hidden;
+}
+
+.skill[data-active='true'] .skill-tools {
+  grid-template-rows: 1fr;
+}
+
+.skill[data-active='true'] .skill-tools > span {
+  padding-top: 0.35rem;
+}
+
+/* A glass tile with a line of its own colour along the top. */
+.tile {
   position: relative;
   display: grid;
   align-content: start;
   gap: 0.75rem;
-  border-left: 1px solid var(--color-line);
-  padding: 0 1.5rem 2.5rem 1.75rem;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: clamp(1.1rem, 2vw, 1.75rem);
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in srgb, var(--color) 26%, transparent),
+      transparent 60%
+    ),
+    rgb(255 255 255 / 0.045);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  transition: transform 0.6s var(--ease-land);
 }
 
-.road-dot {
+.tile::before {
+  content: '';
   position: absolute;
-  top: 0.3rem;
-  left: -0.3125rem;
-  width: 0.5625rem;
-  height: 0.5625rem;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--color-ink);
+  inset: 0 auto auto 0;
+  width: 3.5rem;
+  height: 3px;
+  background: var(--color);
+  box-shadow: 0 0 1.2rem var(--color);
 }
 
-.road-stop[data-current='true'] .road-dot {
-  background: var(--color-ink);
-  box-shadow:
-    0 0 0 1px var(--color-ink),
-    0 0 0 0.4rem rgb(20 21 23 / 0.08);
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-4px);
+  }
 }
 
-@media (width >= 48rem) {
-  .road-stop {
-    border-top: 1px solid var(--color-line);
-    border-left: 0;
-    padding: 2.25rem 2rem 0 0;
-  }
+.tile-value {
+  font-size: clamp(3.25rem, 6.4vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: color-mix(in srgb, var(--color) 45%, white);
+}
 
-  .road-dot {
-    top: -0.3125rem;
-    left: 0;
-  }
+.tile-road {
+  gap: 0.6rem;
+  padding-top: clamp(1.6rem, 2.4vw, 2.1rem);
+}
+
+.road-tag {
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  background: color-mix(in srgb, var(--color) 28%, transparent);
+  color: #fff;
 }
 
 /* A project card: a dark display with a rim of the project's colour, which leans to the pointer. */

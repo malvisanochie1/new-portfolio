@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
+import { ScrollTint } from '@/components/layout/ScrollTint';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { site } from '@/config/site';
 import './globals.css';
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to the projects
         </a>
         <SmoothScroll />
+        <ScrollTint />
         <Header />
         {children}
         <Footer />
