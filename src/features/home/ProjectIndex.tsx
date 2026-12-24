@@ -4,7 +4,7 @@ import { projects } from '@/content/projects';
 
 export function ProjectIndex() {
   return (
-    <section id="work" className="shell pt-section">
+    <section className="shell pt-section">
       <div className="grid-page gap-y-8 pb-block">
         <h2 className="text-title lg:col-span-7">Every project, in full</h2>
         <p className="max-w-[44ch] self-end text-lead text-quiet lg:col-span-4 lg:col-start-9">
