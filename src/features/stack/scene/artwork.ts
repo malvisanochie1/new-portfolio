@@ -205,3 +205,21 @@ export function createGlow(aspect: number): CanvasTexture {
   }
   return new CanvasTexture(canvas);
 }
+
+/** A soft diagonal streak of light, for the reflection that crosses the glass. */
+export function createSheen(): CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const streak = context.createLinearGradient(0, 256, 256, 0);
+    streak.addColorStop(0.3, 'rgb(255 255 255 / 0)');
+    streak.addColorStop(0.5, 'rgb(255 255 255 / 0.9)');
+    streak.addColorStop(0.58, 'rgb(255 255 255 / 0.25)');
+    streak.addColorStop(0.74, 'rgb(255 255 255 / 0)');
+    context.fillStyle = streak;
+    context.fillRect(0, 0, 256, 256);
+  }
+  return new CanvasTexture(canvas);
+}

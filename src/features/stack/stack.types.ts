@@ -18,6 +18,8 @@ export interface StackPose {
   /** The layer in the light: 0 is the screen. Minus one lights them all. */
   focus: number;
   screen: number;
+  /** 1 shows the glass world around the device from outside. 0 is inside it, with the glass gone. */
+  orb: number;
 }
 
 export interface LabelPosition {

@@ -1,4 +1,6 @@
 @import '@fontsource-variable/instrument-sans';
+@import '@fontsource/silkscreen/400.css';
+@import '@fontsource-variable/geist-mono';
 @import 'tailwindcss' source('../');
 
 @theme {
@@ -28,6 +30,7 @@
   /* The only two vertical distances between blocks. */
   --spacing-section: clamp(7rem, 13vw, 14rem);
   --spacing-block: clamp(3.5rem, 6vw, 6.5rem);
+  --edge: clamp(1.25rem, 4.6vw, 6rem);
 }
 
 @property --glow {
@@ -232,6 +235,85 @@
 
 .mend[data-state='broken'] > span:last-child {
   transform: translateX(0.42em);
+}
+
+/* The opening screen borrows from instrument panels: block letters, small readouts, cut corners. */
+.wordmark {
+  font-family: 'Silkscreen', var(--font-sans);
+  font-size: clamp(4rem, 21.5vw, 9rem);
+  line-height: 0.82;
+  text-transform: uppercase;
+  letter-spacing: -0.06em;
+  color: #fff;
+  user-select: none;
+}
+
+@media (width >= 48rem) {
+  .wordmark {
+    font-size: 10.4vw;
+  }
+}
+
+.hud {
+  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tick {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.5);
+  border-left: 1px solid rgb(255 255 255 / 0.5);
+}
+
+.chip {
+  border: 1px solid rgb(255 255 255 / 0.45);
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  transition:
+    background 0.4s var(--ease-land),
+    color 0.4s var(--ease-land);
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: #fff;
+    color: var(--color-ink);
+  }
+}
+
+.notch {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 1.1rem) 0,
+    100% 1.1rem,
+    100% 100%,
+    1.1rem 100%,
+    0 calc(100% - 1.1rem)
+  );
+  transition: transform 0.5s var(--ease-land);
+}
+
+@media (hover: hover) {
+  .notch:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.gauge {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: fill-gauge 2.4s 0.9s var(--ease-weight) forwards;
+}
+
+@keyframes fill-gauge {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
 @keyframes pulse-along {

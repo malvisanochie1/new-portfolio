@@ -1,6 +1,7 @@
 import {
   AdditiveBlending,
   Color,
+  CylinderGeometry,
   Group,
   MathUtils,
   Mesh,
@@ -12,23 +13,28 @@ import {
   Scene,
   SRGBColorSpace,
   TextureLoader,
+  TorusGeometry,
   Vector3,
   WebGLRenderer,
   type Texture,
 } from 'three';
 import type { LabelPosition, LayerKind, StackPose, StackScreen } from '../stack.types';
-import { createArtwork, createGlow } from './artwork';
-import { createFace, createPlate } from './shapes';
+import { createArtwork, createGlow, createSheen } from './artwork';
+import { createBand, createFace, createPill, createPlate } from './shapes';
+import { createOrb } from './orb';
 import { createStudio } from './studio';
 
 const HEIGHT = 4.4;
 const LANDSCAPE_WIDTH = 5.4;
 const PLATE_DEPTH = 0.085;
 const PLATE_GAP = 0.045;
-const BODY_DEPTH = 0.13;
+const BODY_DEPTH = 0.15;
+const BAND = 0.045;
 const OPEN_GAP = 1.02;
-const BEZEL = 0.075;
+const BEZEL = 0.085;
 const SLOW_FRAME_MS = 27;
+/** The glass world's radius, measured in device scales. */
+const ORB_RADIUS = 3.4;
 
 export interface StackSceneOptions {
   screens: StackScreen[];
@@ -45,6 +51,9 @@ export interface StackScene {
   /** Skips the easing, for the first frame and for still pictures. */
   settle: () => void;
   setPointer: (x: number, y: number) => void;
+  /** Turns the device by hand. Distances are fractions of the window. */
+  drag: (x: number, y: number) => void;
+  release: () => void;
   setActive: (isActive: boolean) => void;
   resize: () => void;
   dispose: () => void;
@@ -97,34 +106,124 @@ export function createStackScene(
   tilt.add(device);
   scene.add(tilt);
 
-  const bodyMaterial = new MeshStandardMaterial({
-    color: '#22242a',
+  const isWide = aspect > 1;
+  const titanium = new MeshStandardMaterial({
+    color: '#4b4e57',
     metalness: 1,
-    roughness: 0.26,
+    roughness: 0.34,
     envMap: studio,
-    envMapIntensity: 1.5,
+    envMapIntensity: 0.95,
   });
+  const blackGlass = new MeshPhysicalMaterial({
+    color: '#030305',
+    roughness: 0.06,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    envMap: studio,
+    envMapIntensity: 0.5,
+  });
+  const backGlass = new MeshPhysicalMaterial({
+    color: '#1d1f24',
+    metalness: 0.25,
+    roughness: 0.42,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.3,
+    envMap: studio,
+    envMapIntensity: 0.9,
+  });
+
   const body = new Group();
-  const shell = new Mesh(
-    createPlate(outerWidth, outerHeight, outerRadius, BODY_DEPTH, 0.028),
-    bodyMaterial,
+  const front = BODY_DEPTH / 2;
+  // A titanium band, with black glass across the front and frosted glass on the back.
+  body.add(new Mesh(createBand(outerWidth, outerHeight, outerRadius, BAND, BODY_DEPTH), titanium));
+  const glassFace = createFace(
+    outerWidth - BAND * 0.9,
+    outerHeight - BAND * 0.9,
+    outerRadius - BAND * 0.45,
   );
+  const frontGlass = new Mesh(glassFace, blackGlass);
+  frontGlass.position.z = front - 0.012;
+  const back = new Mesh(glassFace, backGlass);
+  back.position.z = -front + 0.012;
+  back.rotation.y = Math.PI;
+  body.add(frontGlass, back);
+
   const screenMaterial = new MeshBasicMaterial({ map: maps[0], toneMapped: false });
   const screenFace = new Mesh(createFace(width, height, radius), screenMaterial);
-  screenFace.position.z = BODY_DEPTH / 2 + 0.002;
-  const glassMaterial = new MeshPhysicalMaterial({
-    color: '#000000',
-    roughness: 0.16,
-    metalness: 0,
-    blending: AdditiveBlending,
+  screenFace.position.z = front - 0.008;
+  body.add(screenFace);
+
+  if (!isWide) {
+    const cutout = new Mesh(
+      createPill(width * 0.28, height * 0.03),
+      new MeshBasicMaterial({ color: '#050506' }),
+    );
+    cutout.position.set(0, height / 2 - height * 0.036, front - 0.006);
+    body.add(cutout);
+  }
+
+  // A light that slides across the glass as the device turns, like a reflection in a window.
+  const sheenTexture = createSheen();
+  const sheenMaterial = new MeshBasicMaterial({
+    map: sheenTexture,
     transparent: true,
     depthWrite: false,
-    envMap: studio,
-    envMapIntensity: 0.07,
+    toneMapped: false,
+    blending: AdditiveBlending,
+    opacity: 0.13,
   });
-  const glass = new Mesh(createFace(width, height, radius), glassMaterial);
-  glass.position.z = BODY_DEPTH / 2 + 0.006;
-  body.add(shell, screenFace, glass);
+  const sheen = new Mesh(createFace(width, height, radius), sheenMaterial);
+  sheen.position.z = front - 0.004;
+  body.add(sheen);
+
+  // Side buttons, so the outline reads as a real phone from any angle.
+  const buttons = isWide
+    ? [{ side: 1, y: outerHeight * 0.34, length: 0.5 }]
+    : [
+        { side: -1, y: outerHeight * 0.3, length: 0.2 },
+        { side: -1, y: outerHeight * 0.17, length: 0.42 },
+        { side: -1, y: outerHeight * 0.03, length: 0.42 },
+        { side: 1, y: outerHeight * 0.2, length: 0.62 },
+      ];
+  for (const button of buttons) {
+    const key = new Mesh(
+      createPlate(0.05, button.length, 0.022, BODY_DEPTH * 0.42, 0.01),
+      titanium,
+    );
+    key.position.set(button.side * (outerWidth / 2 + 0.006), button.y, 0);
+    body.add(key);
+  }
+
+  // The camera island on the back, seen when the device spins between projects.
+  const island = new Group();
+  const islandSize = Math.min(outerWidth, outerHeight) * (isWide ? 0.2 : 0.44);
+  island.add(
+    new Mesh(createPlate(islandSize, islandSize, islandSize * 0.27, 0.03, 0.01), backGlass),
+  );
+  const lensRadius = islandSize * 0.17;
+  const lensSpots = isWide
+    ? [[0, 0]]
+    : [
+        [-0.22, 0.22],
+        [-0.22, -0.22],
+        [0.22, 0],
+      ];
+  const lensGeometry = new CylinderGeometry(lensRadius, lensRadius, 0.03, 40);
+  const ringGeometry = new TorusGeometry(lensRadius * 1.04, lensRadius * 0.1, 12, 48);
+  for (const [x, y] of lensSpots) {
+    const lens = new Mesh(lensGeometry, blackGlass);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(x * islandSize, y * islandSize, -0.012);
+    const ring = new Mesh(ringGeometry, titanium);
+    ring.position.set(x * islandSize, y * islandSize, -0.01);
+    island.add(lens, ring);
+  }
+  island.position.set(
+    outerWidth / 2 - islandSize / 2 - outerWidth * 0.07,
+    outerHeight / 2 - islandSize / 2 - outerWidth * 0.07,
+    -front - 0.005,
+  );
+  body.add(island);
   device.add(body);
 
   const plateGeometry = createPlate(outerWidth, outerHeight, outerRadius, PLATE_DEPTH, 0.012);
@@ -179,9 +278,13 @@ export function createStackScene(
     scale: 1,
     focus: -1,
     screen: 0,
+    orb: 0,
   };
   const current: StackPose = { ...target };
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
+  const spin = { yaw: 0, pitch: 0, speed: 0, isHeld: false };
+  const orb = createOrb(studio);
+  scene.add(orb.group);
   const anchor = new Vector3();
   const white = new Color('#ffffff');
   const tint = new Color();
@@ -235,14 +338,18 @@ export function createStackScene(
     const { recline } = current;
     device.rotation.set(
       MathUtils.lerp(0.1, -0.98, recline),
-      MathUtils.lerp(current.turn, 0, recline),
+      MathUtils.lerp(current.turn, 0, recline) + spin.yaw * current.orb,
       MathUtils.lerp(-0.03, 0.62, recline),
       'XYZ',
     );
-    tilt.rotation.set(pointer.easedY * 0.12, pointer.easedX * 0.2, 0);
+    tilt.rotation.set(pointer.easedY * 0.12 + spin.pitch * current.orb, pointer.easedX * 0.2, 0);
+    sheenTexture.offset.x = device.rotation.y * 0.55 + pointer.easedX * 0.25 + 0.2;
     const drift = isStill ? 0 : Math.sin(time * 0.7) * 0.045;
     tilt.position.set(current.x, current.y + drift, 0);
     tilt.scale.setScalar(current.scale);
+    orb.group.position.copy(tilt.position);
+    orb.group.rotation.y = spin.yaw * 0.4 * current.orb;
+    orb.update(current.scale * ORB_RADIUS, current.orb, time, accent);
   }
 
   function reportLabels() {
@@ -257,13 +364,20 @@ export function createStackScene(
   }
 
   function advance(ease: number) {
-    for (const key of ['open', 'recline', 'turn', 'x', 'y', 'scale', 'screen'] as const) {
+    for (const key of ['open', 'recline', 'turn', 'x', 'y', 'scale', 'screen', 'orb'] as const) {
       current[key] += (target[key] - current[key]) * ease;
     }
     pointer.easedX += (pointer.x - pointer.easedX) * ease * 0.6;
     pointer.easedY += (pointer.y - pointer.easedY) * ease * 0.6;
     showScreen(Math.round(current.screen));
     accent.lerp(accents[MathUtils.clamp(Math.round(current.screen), 0, accents.length - 1)], ease);
+    if (spin.isHeld) return;
+    // Let go, the device keeps turning for a moment, then levels itself.
+    spin.yaw += spin.speed;
+    spin.speed *= 0.94;
+    spin.pitch -= spin.pitch * ease * 0.5;
+    if (Math.abs(spin.speed) < 0.0004)
+      spin.yaw = Math.atan2(Math.sin(spin.yaw), Math.cos(spin.yaw));
   }
 
   /** Lowers the resolution on devices that cannot keep up, instead of dropping frames. */
@@ -316,6 +430,16 @@ export function createStackScene(
       pointer.x = x;
       pointer.y = y;
     },
+    drag(x, y) {
+      if (isStill) return;
+      spin.isHeld = true;
+      spin.speed = x * 3.4;
+      spin.yaw += spin.speed;
+      spin.pitch = MathUtils.clamp(spin.pitch + y * 1.8, -0.55, 0.55);
+    },
+    release() {
+      spin.isHeld = false;
+    },
     setActive(nextActive) {
       if (nextActive === isActive) return;
       isActive = nextActive;
@@ -332,7 +456,10 @@ export function createStackScene(
         object.geometry.dispose();
         [object.material].flat().forEach((material) => material.dispose());
       });
-      [...maps, ...artworks.values(), glowTexture, studio].forEach((item) => item?.dispose());
+      [...maps, ...artworks.values(), glowTexture, sheenTexture, studio].forEach((item) =>
+        item?.dispose(),
+      );
+      orb.dispose();
       renderer.dispose();
     },
   };

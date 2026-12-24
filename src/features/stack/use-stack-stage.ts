@@ -65,6 +65,25 @@ export function useStackStage(options: StackStageOptions): StackStage {
         (event.clientY / window.innerHeight) * 2 - 1,
       );
     };
+    let heldAt: { x: number; y: number } | null = null;
+    const hold = (event: PointerEvent) => {
+      const isOnControl = event.target instanceof Element && event.target.closest('a, button');
+      if (!hasAssembled || isOnControl || window.scrollY > window.innerHeight * 0.4) return;
+      heldAt = { x: event.clientX, y: event.clientY };
+    };
+    const turn = (event: PointerEvent) => {
+      if (!heldAt) return;
+      stage?.drag(
+        (event.clientX - heldAt.x) / window.innerWidth,
+        (event.clientY - heldAt.y) / window.innerHeight,
+      );
+      heldAt = { x: event.clientX, y: event.clientY };
+    };
+    const letGo = () => {
+      if (!heldAt) return;
+      heldAt = null;
+      stage?.release();
+    };
     const handleResize = () => {
       poses = getPoses(window.innerWidth / window.innerHeight < 0.9);
       stage?.resize();
@@ -110,6 +129,10 @@ export function useStackStage(options: StackStageOptions): StackStage {
     window.addEventListener('scroll', followScroll, { passive: true });
     window.addEventListener('resize', handleResize);
     window.addEventListener('pointermove', followPointer, { passive: true });
+    track.addEventListener('pointerdown', hold);
+    window.addEventListener('pointermove', turn, { passive: true });
+    window.addEventListener('pointerup', letGo);
+    window.addEventListener('pointercancel', letGo);
     return () => {
       isCancelled = true;
       window.clearTimeout(assembleTimer);
@@ -117,6 +140,10 @@ export function useStackStage(options: StackStageOptions): StackStage {
       window.removeEventListener('scroll', followScroll);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', followPointer);
+      track.removeEventListener('pointerdown', hold);
+      window.removeEventListener('pointermove', turn);
+      window.removeEventListener('pointerup', letGo);
+      window.removeEventListener('pointercancel', letGo);
       stage?.dispose();
     };
   }, [trackRef, canvasRef, screens, layers, aspect, getPoses, stopLength, onLabels]);

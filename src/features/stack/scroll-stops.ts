@@ -27,5 +27,6 @@ export function blendPoses(poses: StackPose[], position: number): StackPose {
     scale: mix('scale'),
     focus: share < 0.5 ? from.focus : to.focus,
     screen: mix('screen'),
+    orb: mix('orb'),
   };
 }

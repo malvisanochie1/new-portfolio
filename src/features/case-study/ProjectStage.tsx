@@ -28,7 +28,7 @@ interface ProjectStageProps {
 const STOP_LENGTH = 1;
 
 function createPoses(layerCount: number, isWide: boolean, isPortrait: boolean): StackPose[] {
-  const shared = { recline: 0, turn: -0.46, x: 0, focus: -1, screen: 0 };
+  const shared = { recline: 0, turn: -0.46, x: 0, focus: -1, screen: 0, orb: 0 };
   // More tools make a taller stack, so it steps back to stay in view.
   const fit = Math.min(1, 4.6 / layerCount);
   if (isPortrait) {

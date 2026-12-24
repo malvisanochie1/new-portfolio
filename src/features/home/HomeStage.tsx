@@ -41,20 +41,47 @@ const LABELS = [
 ];
 /** The layer in the light while each way of working is described. */
 const APPROACH_FOCUS = [0, 3, 4, -1];
-const HEADLINE = 'I build the screen people touch, and everything behind it.';
+const WORDMARK = 'Malvis';
+const FACTS = [
+  { label: 'Role', value: 'Front end, full stack' },
+  { label: 'Base', value: 'Port Harcourt, Asaba' },
+  { label: 'Mode', value: 'Remote' },
+];
 const FIRST_PROJECT_STOP = approach.length + 1;
 const STOP_LENGTH = 0.95;
 const FULL_TURN = Math.PI * 2;
 
 function createPoses(projectCount: number, isPortrait: boolean): StackPose[] {
   const upright: StackPose = isPortrait
-    ? { open: 0.03, recline: 0, turn: -0.46, x: 0, y: 0.94, scale: 0.75, focus: -1, screen: 0 }
-    : { open: 0.03, recline: 0, turn: -0.46, x: 0, y: 0.2, scale: 1.04, focus: -1, screen: 0 };
+    ? {
+        open: 0.03,
+        recline: 0,
+        turn: -0.46,
+        x: 0,
+        y: 0.94,
+        scale: 0.75,
+        focus: -1,
+        screen: 0,
+        orb: 0,
+      }
+    : {
+        open: 0.03,
+        recline: 0,
+        turn: -0.46,
+        x: 0,
+        y: 0.2,
+        scale: 1.04,
+        focus: -1,
+        screen: 0,
+        orb: 0,
+      };
   const apart: StackPose = isPortrait
     ? { ...upright, open: 0.92, recline: 1, x: -0.72, y: 1.1, scale: 0.54 }
     : { ...upright, open: 1, recline: 1, x: -2.25, y: 0, scale: 0.94 };
-  // The opening keeps the device to the right, so the headline has the left half to itself.
-  const opening: StackPose = isPortrait ? upright : { ...upright, x: 1.85, y: 0.05, scale: 0.98 };
+  // The opening holds the device inside a glass world. Scrolling carries the visitor into it.
+  const opening: StackPose = isPortrait
+    ? { ...upright, orb: 1, open: 0.14, turn: -0.52, y: 0.5, scale: 0.37 }
+    : { ...upright, orb: 1, open: 0.2, turn: -0.56, x: 0.3, y: 0.06, scale: 0.6 };
   return [
     opening,
     ...APPROACH_FOCUS.map((focus) => ({ ...apart, focus })),
@@ -116,10 +143,17 @@ export function HomeStage({ projects, screens, aspect }: HomeStageProps) {
         } as CSSProperties
       }
     >
-      <div className="studio sticky top-0 h-svh overflow-hidden [--glow:inherit]">
-        {hasFailed && isNameShown && (
+      <div className="studio sticky top-0 h-svh touch-pan-y overflow-hidden [--glow:inherit]">
+        {hasFailed && (stop === 0 || isNameShown) && (
           <FlatScreen screen={screens[Math.max(0, stop - FIRST_PROJECT_STOP + 1)]} />
         )}
+        {/* The name sits behind the device, so the device really passes in front of it. */}
+        <p
+          aria-hidden
+          className={`wordmark shell absolute inset-x-0 top-[12svh] transition-[opacity,transform] duration-1000 ease-land ${stop === 0 ? '' : '-translate-y-8 opacity-0'}`}
+        >
+          {WORDMARK}
+        </p>
         <canvas
           ref={canvasRef}
           aria-hidden
@@ -133,26 +167,117 @@ export function HomeStage({ projects, screens, aspect }: HomeStageProps) {
           className={`absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(to_top,#141517_22%,rgb(20_21_23/0.82)_46%,transparent)] transition-opacity duration-1000 md:h-[58%] md:bg-[linear-gradient(to_top,#141517_8%,rgb(20_21_23/0.66)_44%,transparent)] ${isNameShown ? '' : 'opacity-0'}`}
         />
 
-        <div inert={stop !== 0} className={`absolute inset-0 ${appear(stop === 0)}`}>
+        <div
+          inert={stop !== 0}
+          className={`absolute inset-0 cursor-grab select-none active:cursor-grabbing ${appear(stop === 0)}`}
+        >
           <div
             aria-hidden
-            className="absolute inset-x-0 bottom-0 h-[64%] bg-[linear-gradient(to_top,#141517_30%,rgb(20_21_23/0.8)_72%,transparent)] md:hidden"
+            className="absolute inset-x-0 bottom-0 h-[40%] bg-[linear-gradient(to_top,#141517_45%,transparent)] md:hidden"
           />
-          <div className="shell grid-page relative h-full content-end pb-9 md:content-center md:pb-0">
-            <div className="grid gap-7 md:gap-9 lg:col-span-7">
-              <p className="text-white/65">{site.role} who builds the full stack</p>
-              <h1 className="max-w-[16ch] text-[clamp(2.4rem,9.6vw,3.2rem)] leading-[1.06] md:text-[clamp(3rem,5.4vw,5.75rem)] md:leading-[1.03]">
-                <RisingText text={HEADLINE} start={350} />
+          <div className="relative h-full">
+            <span aria-hidden className="tick top-[10svh] left-(--edge)" />
+            <span aria-hidden className="tick right-(--edge) bottom-7 rotate-180" />
+
+            <button
+              type="button"
+              onClick={() => goTo(1)}
+              className="hud group absolute top-[calc(12svh+10.4vw)] left-(--edge) hidden w-[21vw] items-center justify-between border-b border-white/30 pb-3 text-left md:flex"
+            >
+              <span className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="h-px w-5 bg-white transition-[width] duration-500 ease-land group-hover:w-9"
+                />
+                Step inside
+              </span>
+              <span className="text-white/50">05 layers</span>
+            </button>
+
+            <div className="absolute top-[13svh] right-(--edge) hidden w-[16.5rem] gap-8 lg:grid">
+              <div className="flex items-center gap-5">
+                <div className="relative grid size-16 place-items-center">
+                  <svg viewBox="0 0 64 64" className="absolute inset-0 -rotate-90" aria-hidden>
+                    <circle cx="32" cy="32" r="30" className="fill-none stroke-white/20" />
+                    <circle
+                      cx="32"
+                      cy="32"
+                      r="30"
+                      pathLength="100"
+                      className="gauge fill-none stroke-white"
+                    />
+                  </svg>
+                  <span className="hud text-[0.9375rem] tracking-normal">13</span>
+                </div>
+                <p className="hud text-white/60">
+                  Projects,
+                  <br />
+                  told in full
+                </p>
+              </div>
+              <p className="text-white/75">
+                {site.role}. Four years of web and mobile products, each written up with what broke
+                and how I fixed it.
+              </p>
+              <dl className="hud grid gap-2">
+                {FACTS.map((fact) => (
+                  <div
+                    key={fact.label}
+                    className="flex justify-between gap-6 border-t border-white/15 pt-2"
+                  >
+                    <dt className="text-white/50">{fact.label}</dt>
+                    <dd className="text-right">{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            <div className="absolute inset-x-(--edge) bottom-7 grid gap-6 md:right-auto md:bottom-9 md:w-[min(30vw,28rem)]">
+              <h1 className="text-[clamp(1.75rem,7.6vw,2.4rem)] leading-[1.1] md:text-[clamp(1.6rem,2.35vw,2.6rem)] md:leading-[1.12]">
+                <RisingText text="I build the screen people touch," start={500} />{' '}
+                <span className="text-white/45">
+                  <RisingText text="and everything behind it." start={1300} />
+                </span>
               </h1>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3 md:hidden">
                 <button type="button" onClick={() => goTo(1)} className="button button-white">
-                  Take it apart
+                  Step inside
                 </button>
                 <a href="#work" className="button button-line">
                   See every project
                 </a>
               </div>
             </div>
+
+            <div className="hud absolute bottom-9 left-[calc(50%+2.1svh)] hidden -translate-x-1/2 justify-items-center gap-4 md:grid">
+              <p className="flex items-center gap-3 text-white/55">
+                Drag to turn
+                <span aria-hidden className="size-1 rotate-45 bg-white/70" />
+                Scroll to enter
+              </p>
+              <div className="flex items-center gap-2">
+                <a href="#work" className="chip">
+                  Work
+                </a>
+                <a href="#solved" className="chip">
+                  What broke
+                </a>
+                <a href="#about" className="chip">
+                  About
+                </a>
+              </div>
+            </div>
+
+            <a
+              href="#contact"
+              className="notch hud absolute right-(--edge) bottom-9 hidden items-center gap-3 bg-white py-4 pr-8 pl-6 text-ink md:flex"
+            >
+              <span aria-hidden className="relative flex size-2">
+                <span className="absolute inset-0 animate-ping rounded-full bg-emerald-500/70" />
+                <span className="relative size-2 rounded-full bg-emerald-500" />
+              </span>
+              Open to remote roles
+            </a>
           </div>
         </div>
 

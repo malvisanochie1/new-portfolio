@@ -50,3 +50,31 @@ export function createPlate(
   geometry.translate(0, 0, -(depth - bevel * 2) / 2);
   return geometry;
 }
+
+/** A rounded rectangle with a rounded hole: the metal band around the device. */
+export function createBand(
+  width: number,
+  height: number,
+  radius: number,
+  thickness: number,
+  depth: number,
+): BufferGeometry {
+  const outer = roundedRect(width, height, radius);
+  outer.holes.push(roundedRect(width - thickness * 2, height - thickness * 2, radius - thickness));
+  const bevel = Math.min(thickness * 0.45, depth * 0.3);
+  const geometry = new ExtrudeGeometry(outer, {
+    depth: depth - bevel * 2,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel * 0.6,
+    bevelSegments: 5,
+    curveSegments: 32,
+  });
+  geometry.translate(0, 0, -(depth - bevel * 2) / 2);
+  return geometry;
+}
+
+/** A pill, for the camera cut-out on the screen. */
+export function createPill(width: number, height: number): BufferGeometry {
+  return createFace(width, height, height / 2);
+}
