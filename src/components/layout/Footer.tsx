@@ -18,8 +18,9 @@ export function Footer() {
         <div className="grid gap-block">
           <div className="grid-page items-end gap-y-10">
             <p className="max-w-[44ch] text-lead text-white/75 lg:col-span-6">
-              I am open to remote full stack roles, and I am based in {site.location}. I am happy to
-              do a take-home task, or to walk you through any project on this site, line by line.
+              I am open to remote senior front end and full stack roles, and I am based in{' '}
+              {site.location}. I am happy to do a take-home task, or to walk you through any project
+              on this site, line by line.
             </p>
             <div className="lg:col-span-5 lg:col-start-8 lg:justify-self-end">
               <a href={`mailto:${site.email}`} className="button button-white">

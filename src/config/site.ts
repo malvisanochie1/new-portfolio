@@ -1,9 +1,9 @@
 export const site = {
   name: 'Chisom Malvis',
-  role: 'Full stack engineer',
+  role: 'Senior front end engineer',
   url: 'https://malvis-portfolio.vercel.app',
   description:
-    'Chisom Malvis is a full stack engineer in Nigeria. Every project here is told in full: the problem, the decisions, what broke and how it was fixed.',
+    'Chisom Malvis is a senior front end engineer in Nigeria who builds the full stack. Every project here is told in full: the problem, the decisions, what broke and how it was fixed.',
   email: 'malvisanochie97@gmail.com',
   whatsapp:
     'https://wa.me/2348121437432?text=Hello%20Malvis%2C%20I%20have%20just%20seen%20your%20portfolio.',

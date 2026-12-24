@@ -17,8 +17,9 @@ export function About() {
       <div className="grid content-between gap-block lg:col-span-6 lg:col-start-7">
         <div className="grid gap-7 text-heading leading-[1.36]">
           <p>
-            I am a full stack engineer from Nigeria. I started on the frontend, turning designs into
-            websites, and kept following each product further back until I was building all of it.
+            I am a senior front end engineer from Nigeria. I started on the frontend, turning
+            designs into websites, and kept following each product further back until I was building
+            all of it.
           </p>
           <p className="text-quiet">
             Web is my home. Mobile is where I am growing: several projects here are Android apps

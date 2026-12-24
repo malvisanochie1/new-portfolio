@@ -141,8 +141,7 @@ export function HomeStage({ projects, screens, aspect }: HomeStageProps) {
             </h1>
             <div className="order-2 flex flex-col justify-between gap-6 md:order-1 md:mb-[8vh] md:flex-row md:items-end">
               <p className="text-lead md:max-w-[21ch]">
-                {site.role}. I build complete products, and I write down what broke and how I fixed
-                it.
+                {site.role} who builds the full stack. I write down what broke, and how I fixed it.
               </p>
               <div className="flex flex-wrap gap-3 md:flex-col md:items-end">
                 <button type="button" onClick={() => goTo(1)} className="button button-white">
