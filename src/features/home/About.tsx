@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { site } from '@/config/site';
 import { background, toolkit } from '@/content/home';
-import { projects } from '@/content/projects';
 import { SkillStack } from './SkillStack';
 
 /** One colour for each layer of the toolkit, borrowed from the projects. */
@@ -15,7 +14,7 @@ const LAYERS = toolkit.map((group, index) => ({
 
 const FIGURES = [
   { value: '4', unit: 'years', label: 'Building for the web and for phones' },
-  { value: String(projects.length), unit: 'projects', label: 'Each told in full on this site' },
+  { value: '100+', unit: 'repos', label: 'On GitHub, from client sites to full products' },
   { value: '3', unit: 'platforms', label: 'Web, Android and iOS' },
   { value: '1', unit: 'habit', label: 'Writing down what broke, and the fix' },
 ];
