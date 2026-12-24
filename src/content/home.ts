@@ -40,6 +40,6 @@ export const toolkit = [
 
 export const background = [
   { period: '2024 to 2026', title: 'Higher National Diploma, Software and Web Development' },
-  { period: '2022 to now', title: 'Frontend UI Developer, Woketiqs Nigeria' },
+  { period: '2022 to now', title: 'Front end developer, Queek development team' },
   { period: '2021 to 2023', title: 'National Diploma, Computer Science, Delta State Polytechnic' },
 ] as const;
