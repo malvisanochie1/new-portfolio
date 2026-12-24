@@ -9,4 +9,7 @@ export const site = {
     'https://wa.me/2348121437432?text=Hello%20Malvis%2C%20I%20have%20just%20seen%20your%20portfolio.',
   linkedin: 'https://www.linkedin.com/in/malvis-nwakonobi-67b644277/',
   github: 'https://github.com/malvisanochie1',
+  instagram: 'https://www.instagram.com/malvis.softwareengineer/',
+  tiktok: 'https://www.tiktok.com/@buildwithmalvis',
+  location: 'Port Harcourt and Asaba, Nigeria',
 } as const;

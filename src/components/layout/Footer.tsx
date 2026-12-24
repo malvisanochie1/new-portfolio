@@ -4,6 +4,8 @@ const CHANNELS = [
   { label: 'WhatsApp', href: site.whatsapp },
   { label: 'LinkedIn', href: site.linkedin },
   { label: 'GitHub', href: site.github },
+  { label: 'Instagram', href: site.instagram },
+  { label: 'TikTok', href: site.tiktok },
 ];
 
 export function Footer() {
@@ -16,8 +18,8 @@ export function Footer() {
         <div className="grid gap-block">
           <div className="grid-page items-end gap-y-10">
             <p className="max-w-[44ch] text-lead text-white/75 lg:col-span-6">
-              I am open to full stack roles, remote or in Nigeria. I am happy to do a take-home
-              task, or to walk you through any project on this site, line by line.
+              I am open to remote full stack roles, and I am based in {site.location}. I am happy to
+              do a take-home task, or to walk you through any project on this site, line by line.
             </p>
             <div className="lg:col-span-5 lg:col-start-8 lg:justify-self-end">
               <a href={`mailto:${site.email}`} className="button button-white">
@@ -27,7 +29,7 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-white/15 pt-7">
             <p className="text-white/60">{site.email}</p>
-            <ul className="flex gap-8">
+            <ul className="flex flex-wrap gap-x-8 gap-y-3">
               {CHANNELS.map((channel) => (
                 <li key={channel.label}>
                   <a href={channel.href} target="_blank" rel="noreferrer" className="drawn pb-0.5">
