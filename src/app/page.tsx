@@ -1,4 +1,4 @@
-import { featuredProjects } from '@/content/projects';
+import { featuredProjects, findProject } from '@/content/projects';
 import { About } from '@/features/home/About';
 import { HomeStage } from '@/features/home/HomeStage';
 import { ProblemsSolved } from '@/features/home/ProblemsSolved';
@@ -23,7 +23,12 @@ const projectScreens = featuredProjects.map((project) => ({
   accent: project.accent,
 }));
 
-const screens = [{ src: projectScreens[0].src, accent: ENTRANCE_ACCENT }, ...projectScreens];
+// The opening keeps one bright screen inside the glass, whatever the order of the projects.
+const entrance = findProject('asambodo') ?? featuredProjects[0];
+const screens = [
+  { src: screenPath(entrance, deviceScreen(entrance).file), accent: ENTRANCE_ACCENT },
+  ...projectScreens,
+];
 
 export default function HomePage() {
   return (

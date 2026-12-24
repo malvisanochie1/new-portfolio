@@ -1,10 +1,10 @@
 export const highlights = [
-  { slug: 'asambodo', challenge: 0, result: 'Hiring software reads every name whole again.' },
   {
     slug: 'call-time',
     challenge: 1,
     result: 'Lips and voice arrive together, with no lost frames.',
   },
+  { slug: 'asambodo', challenge: 0, result: 'Hiring software reads every name whole again.' },
   { slug: 'letsfly', challenge: 0, result: 'You can talk over a loudspeaker, like a normal call.' },
   { slug: 'recapsom', challenge: 0, result: 'Every shot comes from the moment being described.' },
   { slug: 'welcheq', challenge: 0, result: 'New members land on a welcome, not a white page.' },

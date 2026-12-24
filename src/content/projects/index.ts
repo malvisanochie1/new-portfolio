@@ -14,7 +14,7 @@ import { vyre } from './vyre';
 import { welcheq } from './welcheq';
 
 /** The six projects on the walk, in the order a visitor meets them. */
-export const featuredProjects: Project[] = [asambodo, callTime, welcheq, letsfly, recapsom, selit];
+export const featuredProjects: Project[] = [callTime, asambodo, welcheq, letsfly, recapsom, selit];
 
 export const projects: Project[] = [
   ...featuredProjects,
