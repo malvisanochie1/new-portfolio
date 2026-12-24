@@ -5,12 +5,11 @@ import { useEffect, useState, type CSSProperties } from 'react';
 export interface SkillLayer {
   area: string;
   tools: string[];
-  color: string;
 }
 
 const TURN_EVERY_MS = 2600;
 
-/** The toolkit as a stack of glass plates. Each plate lifts in turn, or when it is pointed at. */
+/** The toolkit as a stack of clear plates. Each plate lifts in turn, or when it is pointed at. */
 export function SkillStack({ layers }: { layers: SkillLayer[] }) {
   const [active, setActive] = useState(0);
   const [isHeld, setIsHeld] = useState(false);
@@ -27,7 +26,6 @@ export function SkillStack({ layers }: { layers: SkillLayer[] }) {
   return (
     <div
       className="grid items-center gap-10 sm:grid-cols-[1fr_auto] lg:gap-6"
-      style={{ '--glow': layers[active].color } as CSSProperties}
       onPointerLeave={() => setIsHeld(false)}
     >
       <div aria-hidden className="plates">
@@ -37,12 +35,7 @@ export function SkillStack({ layers }: { layers: SkillLayer[] }) {
               key={layer.area}
               className="plate"
               data-active={index === active}
-              style={
-                {
-                  '--color': layer.color,
-                  '--level': layers.length - 1 - index,
-                } as CSSProperties
-              }
+              style={{ '--level': layers.length - 1 - index } as CSSProperties}
             >
               <span className="hud">{layer.area}</span>
             </span>
@@ -50,14 +43,13 @@ export function SkillStack({ layers }: { layers: SkillLayer[] }) {
         </div>
       </div>
 
-      <ul className="grid gap-1 sm:w-[17rem]">
+      <ul className="grid sm:w-[17rem]">
         {layers.map((layer, index) => (
           <li key={layer.area}>
             <button
               type="button"
               className="skill"
               data-active={index === active}
-              style={{ '--color': layer.color } as CSSProperties}
               onPointerEnter={() => {
                 setIsHeld(true);
                 setActive(index);
@@ -68,10 +60,7 @@ export function SkillStack({ layers }: { layers: SkillLayer[] }) {
               }}
               onClick={() => setActive(index)}
             >
-              <span className="flex items-center gap-3">
-                <span aria-hidden className="skill-dot" />
-                <span className="text-lead">{layer.area}</span>
-              </span>
+              <span className="text-lead">{layer.area}</span>
               <span className="skill-tools">
                 <span>{layer.tools.join(' · ')}</span>
               </span>

@@ -336,8 +336,9 @@
   }
 }
 
-/* The about panel: a dark studio card whose glow follows the plate that is lifted. */
+/* The about panel: one dark studio card, one accent, and fine rules for structure. */
 .about-panel {
+  --accent: #4c7dff;
   display: grid;
   gap: clamp(3rem, 6vw, 6rem);
   border-radius: clamp(1.25rem, 2.4vw, 2.5rem);
@@ -345,7 +346,7 @@
   --pool-x: 74%;
 }
 
-/* A stack of glass plates seen from above and to one side. */
+/* A stack of clear plates seen from above and to one side. Only the lifted one is lit. */
 .plates {
   display: grid;
   place-items: center;
@@ -359,16 +360,6 @@
   aspect-ratio: 1;
   transform: rotateX(58deg) rotateZ(-40deg);
   transform-style: preserve-3d;
-  animation: sway 9s ease-in-out infinite alternate;
-}
-
-@keyframes sway {
-  from {
-    transform: rotateX(58deg) rotateZ(-46deg);
-  }
-  to {
-    transform: rotateX(58deg) rotateZ(-34deg);
-  }
 }
 
 .plate {
@@ -377,66 +368,71 @@
   inset: 0;
   display: grid;
   place-items: end start;
-  border-radius: 18%;
+  border-radius: 14%;
   padding: 12%;
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color) 92%, white),
-    color-mix(in srgb, var(--color) 70%, #141517)
-  );
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.35),
-    inset 0 0 2.5rem rgb(255 255 255 / 0.14),
-    0 0 3rem -0.5rem color-mix(in srgb, var(--color) 70%, transparent);
-  opacity: 0.5;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  color: rgb(255 255 255 / 0.5);
   transform: translateZ(calc(var(--level) * clamp(2.1rem, 3.3vw, 3rem) + var(--lift)));
   transition:
     transform 0.9s var(--ease-land),
-    opacity 0.6s var(--ease-land);
+    background 0.6s var(--ease-land),
+    color 0.6s var(--ease-land);
 }
 
 .plate[data-active='true'] {
-  --lift: 1.6rem;
-  opacity: 1;
+  --lift: 1.4rem;
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+  color: #fff;
 }
 
 .plate .hud {
-  color: #fff;
   font-size: 0.8125rem;
 }
 
+/* The toolkit as a ruled list; the open row is marked by a short accent line. */
 .skill {
+  position: relative;
   display: grid;
   width: 100%;
-  border-radius: 0.9rem;
-  padding: 0.7rem 0.9rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  padding: 0.85rem 0 0.85rem 1.1rem;
   text-align: left;
-  color: rgb(255 255 255 / 0.55);
-  transition:
-    background 0.5s var(--ease-land),
-    color 0.5s var(--ease-land);
+  color: rgb(255 255 255 / 0.5);
+  transition: color 0.5s var(--ease-land);
+}
+
+li:last-child > .skill {
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.skill::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto auto 0;
+  width: 2.25rem;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease-land);
 }
 
 .skill[data-active='true'] {
-  background: rgb(255 255 255 / 0.07);
   color: #fff;
 }
 
-.skill-dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--color);
-  box-shadow: 0 0 0.8rem var(--color);
+.skill[data-active='true']::before {
+  transform: scaleX(1);
 }
 
 /* The tools open under the active layer, and close again without a jump. */
 .skill-tools {
   display: grid;
   grid-template-rows: 0fr;
-  padding-left: 1.25rem;
   font-size: 0.9375rem;
-  color: rgb(255 255 255 / 0.7);
+  color: rgb(255 255 255 / 0.6);
   transition: grid-template-rows 0.6s var(--ease-land);
 }
 
@@ -452,59 +448,90 @@
   padding-top: 0.35rem;
 }
 
-/* A glass tile with a line of its own colour along the top. */
-.tile {
-  position: relative;
+/* Four figures on one rule, parted by hairlines. */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.figure {
   display: grid;
   align-content: start;
   gap: 0.75rem;
-  overflow: hidden;
-  border-radius: 1.25rem;
-  padding: clamp(1.1rem, 2vw, 1.75rem);
-  background:
-    radial-gradient(
-      120% 90% at 0% 0%,
-      color-mix(in srgb, var(--color) 26%, transparent),
-      transparent 60%
-    ),
-    rgb(255 255 255 / 0.045);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
-  transition: transform 0.6s var(--ease-land);
+  padding: clamp(1.25rem, 2.2vw, 2rem) clamp(1rem, 2vw, 2rem) clamp(1.25rem, 2.2vw, 2rem) 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
 }
 
-.tile::before {
+.figure:nth-child(even) {
+  padding-left: clamp(1rem, 2vw, 2rem);
+  border-left: 1px solid rgb(255 255 255 / 0.14);
+}
+
+.figure-value {
+  font-size: clamp(2.75rem, 5vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* The road: one line, a mark at each stop, and the present stop lit. */
+.road {
+  display: grid;
+  gap: 2rem 0;
+}
+
+.road-stop {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  padding: 1.6rem 1.5rem 0 0;
+}
+
+.road-stop::before {
   content: '';
   position: absolute;
-  inset: 0 auto auto 0;
-  width: 3.5rem;
-  height: 3px;
-  background: var(--color);
-  box-shadow: 0 0 1.2rem var(--color);
+  inset: -0.3rem auto auto 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #1f2023;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
 }
 
-@media (hover: hover) {
-  .tile:hover {
-    transform: translateY(-4px);
+.road-stop[data-current='true']::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.road-kind {
+  color: rgb(255 255 255 / 0.4);
+}
+
+.road-stop[data-current='true'] .road-kind {
+  color: color-mix(in srgb, var(--accent) 60%, white);
+}
+
+@media (min-width: 40rem) {
+  .road {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.tile-value {
-  font-size: clamp(3.25rem, 6.4vw, 6.5rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: color-mix(in srgb, var(--color) 45%, white);
-}
+@media (min-width: 64rem) {
+  .figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 
-.tile-road {
-  gap: 0.6rem;
-  padding-top: clamp(1.6rem, 2.4vw, 2.1rem);
-}
+  .figure:not(:first-child) {
+    padding-left: clamp(1rem, 2vw, 2rem);
+    border-left: 1px solid rgb(255 255 255 / 0.14);
+  }
 
-.road-tag {
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
-  background: color-mix(in srgb, var(--color) 28%, transparent);
-  color: #fff;
+  .road {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* A project card: a dark display with a rim of the project's colour, which leans to the pointer. */

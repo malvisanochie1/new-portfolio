@@ -1,15 +1,10 @@
-import type { CSSProperties } from 'react';
 import { site } from '@/config/site';
 import { background, toolkit } from '@/content/home';
 import { SkillStack } from './SkillStack';
 
-/** One colour for each layer of the toolkit, borrowed from the projects. */
-const COLORS = ['#f2685a', '#7c45f0', '#14b383', '#1e9db3', '#e39a1f'];
-
-const LAYERS = toolkit.map((group, index) => ({
+const LAYERS = toolkit.map((group) => ({
   area: group.area,
   tools: group.tools.split(', '),
-  color: COLORS[index % COLORS.length],
 }));
 
 const FIGURES = [
@@ -20,15 +15,16 @@ const FIGURES = [
 ];
 
 /** Oldest first, so the road reads from left to right. */
-const ROAD = [...background].reverse().map((entry, index) => {
+const ROAD = [...background].reverse().map((entry) => {
   const [title, ...rest] = entry.title.split(', ');
+  const isStudy = title.includes('Diploma');
+  const isCurrent = entry.period.endsWith('now');
   return {
     period: entry.period,
     title,
     place: rest.join(', '),
-    isCurrent: entry.period.endsWith('now'),
-    isStudy: title.includes('Diploma'),
-    color: COLORS[(index + 2) % COLORS.length],
+    isCurrent,
+    kind: isStudy ? 'Study' : isCurrent ? 'Work, current' : 'Work',
   };
 });
 
@@ -60,40 +56,27 @@ export function About() {
           <SkillStack layers={LAYERS} />
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {FIGURES.map((figure, index) => (
-            <div
-              key={figure.unit}
-              className="tile"
-              style={{ '--color': COLORS[index % COLORS.length] } as CSSProperties}
-            >
-              <dt className="order-2 text-white/60">{figure.label}</dt>
+        <dl className="figures">
+          {FIGURES.map((figure) => (
+            <div key={figure.unit} className="figure">
+              <dt className="order-2 text-white/55">{figure.label}</dt>
               <dd className="order-1 flex items-baseline gap-3">
-                <span className="tile-value">{figure.value}</span>
-                <span className="hud text-white/60">{figure.unit}</span>
+                <span className="figure-value">{figure.value}</span>
+                <span className="hud text-white/55">{figure.unit}</span>
               </dd>
             </div>
           ))}
         </dl>
 
-        <div className="grid gap-6">
+        <div className="grid gap-8">
           <h3 className="hud text-white/60">The road so far</h3>
-          <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="road">
             {ROAD.map((stop) => (
-              <li
-                key={stop.title}
-                className="tile tile-road"
-                data-current={stop.isCurrent}
-                style={{ '--color': stop.color } as CSSProperties}
-              >
-                <span className="hud flex flex-wrap items-center justify-between gap-2 text-white/60">
-                  {stop.period}
-                  <span className="road-tag">
-                    {stop.isStudy ? 'Study' : stop.isCurrent ? 'Work, current' : 'Work'}
-                  </span>
-                </span>
+              <li key={stop.title} className="road-stop" data-current={stop.isCurrent}>
+                <span className="hud text-white/55">{stop.period}</span>
                 <span className="text-heading">{stop.title}</span>
-                <span className="text-white/60">{stop.place}</span>
+                <span className="text-white/55">{stop.place}</span>
+                <span className="hud road-kind">{stop.kind}</span>
               </li>
             ))}
           </ol>
