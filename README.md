@@ -12,7 +12,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-141517)
 ![Version](https://img.shields.io/badge/version-3.0.0-4C7DFF)
 
-<img src="docs/screenshots/home.webp" width="860" alt="The opening: a phone made of glass layers, with the name in front of it" />
+<img src="docs/screenshots/home.webp" width="860" alt="The opening: a phone inside a glass world, with the Malvis wordmark behind it" />
 
 </div>
 
