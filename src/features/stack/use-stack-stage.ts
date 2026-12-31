@@ -2,7 +2,8 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 import type { StackScene } from './scene/create-stack-scene';
-import { blendPoses, restAtStops } from './scroll-stops';
+import { getMotionMode, isTouchScreen } from './motion-mode';
+import { blendPoses, restAtStops, withoutSpins } from './scroll-stops';
 import type { LabelPosition, LayerKind, StackPose, StackScreen } from './stack.types';
 
 interface StackStageOptions {
@@ -38,20 +39,26 @@ export function useStackStage(options: StackStageOptions): StackStage {
     const track = trackRef.current;
     const canvas = canvasRef.current;
     if (!track || !canvas) return;
-    const prefersStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = getMotionMode();
+    const readPoses = () => {
+      const poses = getPoses(window.innerWidth / window.innerHeight < 0.9);
+      return motion === 'gentle' ? withoutSpins(poses) : poses;
+    };
 
     let stage: StackScene | undefined;
     let isCancelled = false;
     let hasAssembled = false;
     let assembleTimer = 0;
-    let poses = getPoses(window.innerWidth / window.innerHeight < 0.9);
+    let poses = readPoses();
 
     const followScroll = () => {
-      const travelled = -track.getBoundingClientRect().top / (window.innerHeight * stopLength);
+      // The canvas keeps its height when a phone's address bar slides away. The window does not.
+      const screenHeight = canvas.clientHeight || window.innerHeight;
+      const travelled = -track.getBoundingClientRect().top / (screenHeight * stopLength);
       const progress = Math.min(poses.length - 1, Math.max(0, travelled));
       setStop(Math.round(progress));
       if (!hasAssembled) return;
-      if (prefersStill) {
+      if (motion === 'still') {
         stage?.setPose(poses[Math.round(progress)]);
         stage?.settle();
       } else {
@@ -85,7 +92,7 @@ export function useStackStage(options: StackStageOptions): StackStage {
       stage?.release();
     };
     const handleResize = () => {
-      poses = getPoses(window.innerWidth / window.innerHeight < 0.9);
+      poses = readPoses();
       stage?.resize();
       followScroll();
     };
@@ -101,7 +108,8 @@ export function useStackStage(options: StackStageOptions): StackStage {
           screens,
           layers,
           aspect,
-          isStill: prefersStill,
+          motion,
+          isLight: isTouchScreen(),
           onLabels,
         });
         // It arrives in pieces and puts itself together.
@@ -109,7 +117,7 @@ export function useStackStage(options: StackStageOptions): StackStage {
         stage.setPose({
           ...arrival,
           open: 0.85,
-          turn: arrival.turn - 1.5,
+          turn: arrival.turn - (motion === 'gentle' ? 0 : 1.5),
           scale: arrival.scale * 0.8,
         });
         stage.settle();
@@ -120,7 +128,7 @@ export function useStackStage(options: StackStageOptions): StackStage {
             hasAssembled = true;
             followScroll();
           },
-          prefersStill ? 0 : ASSEMBLE_DELAY_MS,
+          motion === 'still' ? 0 : ASSEMBLE_DELAY_MS,
         );
       })
       .catch(() => setHasFailed(true));

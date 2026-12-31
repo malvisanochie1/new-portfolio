@@ -644,3 +644,47 @@ li:last-child > .skill {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Phones: effects that are redrawn on every scrolled frame give way to lighter ones. */
+@media (pointer: coarse) {
+  .studio {
+    transition-duration: 0.6s;
+  }
+
+  .work-display {
+    box-shadow:
+      0 0 0 1px rgb(20 21 23 / 0.08),
+      0 1.5rem 2.25rem -1.25rem color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+
+  .work-status {
+    background: rgb(20 21 23 / 0.86);
+    backdrop-filter: none;
+  }
+}
+
+/* A phone that asks for less motion gets short fades. Nothing slides, and nothing cuts. */
+@media (pointer: coarse) and (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color !important;
+    transition-duration: 0.35s !important;
+    transition-delay: 0s !important;
+  }
+
+  .studio {
+    transition-property: --glow !important;
+  }
+
+  .stage-words {
+    translate: none !important;
+    transition-duration: 0.3s !important;
+    transition-delay: 0.12s !important;
+  }
+
+  .stage-words.opacity-0 {
+    transition-duration: 0.18s !important;
+    transition-delay: 0s !important;
+  }
+}

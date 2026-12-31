@@ -94,7 +94,7 @@ function createPoses(projectCount: number, isPortrait: boolean): StackPose[] {
 }
 
 function appear(isHere: boolean): string {
-  return `transition-[opacity,transform] ease-land ${isHere ? 'duration-[1200ms] delay-200' : 'pointer-events-none translate-y-6 opacity-0 duration-500'}`;
+  return `stage-words transition-[opacity,transform] ease-land ${isHere ? 'duration-[1200ms] delay-200' : 'pointer-events-none translate-y-6 opacity-0 duration-500'}`;
 }
 
 export function HomeStage({ projects, screens, aspect }: HomeStageProps) {

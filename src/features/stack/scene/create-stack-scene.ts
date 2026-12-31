@@ -18,6 +18,7 @@ import {
   WebGLRenderer,
   type Texture,
 } from 'three';
+import type { MotionMode } from '../motion-mode';
 import type { LabelPosition, LayerKind, StackPose, StackScreen } from '../stack.types';
 import { createArtwork, createGlow, createSheen } from './artwork';
 import { createBand, createFace, createPill, createPlate } from './shapes';
@@ -33,6 +34,10 @@ const BAND = 0.045;
 const OPEN_GAP = 1.02;
 const BEZEL = 0.085;
 const SLOW_FRAME_MS = 27;
+const MAX_PIXEL_RATIO = 1.8;
+const MAX_PIXEL_RATIO_LIGHT = 1.4;
+/** How long a phone keeps drawing after the last change, so every easing can finish. */
+const REST_AFTER_MS = 1600;
 /** The glass world's radius, measured in device scales. */
 const ORB_RADIUS = 3.4;
 
@@ -41,8 +46,9 @@ export interface StackSceneOptions {
   layers: LayerKind[];
   /** Width divided by height of the screen images. */
   aspect: number;
-  /** Holds the device still, for visitors who ask for less motion. */
-  isStill?: boolean;
+  motion?: MotionMode;
+  /** Saves power on phones: fewer pixels, and no drawing while nothing changes. */
+  isLight?: boolean;
   onLabels?: (labels: LabelPosition[], open: number) => void;
 }
 
@@ -70,7 +76,7 @@ interface Layer {
 
 export function createStackScene(
   canvas: HTMLCanvasElement,
-  { screens, layers: kinds, aspect, isStill = false, onLabels }: StackSceneOptions,
+  { screens, layers: kinds, aspect, motion = 'full', isLight = false, onLabels }: StackSceneOptions,
 ): StackScene {
   const renderer = new WebGLRenderer({
     canvas,
@@ -93,7 +99,7 @@ export function createStackScene(
 
   const loader = new TextureLoader();
   const maps: Texture[] = screens.map((screen) => {
-    const texture = loader.load(screen.src);
+    const texture = loader.load(screen.src, () => wake());
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return texture;
@@ -294,6 +300,18 @@ export function createStackScene(
   let lastFrameAt = 0;
   let slowFrames = 0;
   let pixelRatio = 1;
+  let awakeUntil = 0;
+  let isAsleep = false;
+  let screenLevel = 1;
+  let drawnWidth = 0;
+  let drawnHeight = 0;
+
+  /** Without spins, the screen dims and wakes again to hide the moment its picture changes. */
+  function getScreenDip(): number {
+    if (motion !== 'gentle') return 1;
+    const fromChange = Math.abs(current.screen - Math.floor(current.screen) - 0.5);
+    return MathUtils.smoothstep(fromChange, 0.02, 0.3);
+  }
 
   function placeLayers(ease: number) {
     const count = plates.length;
@@ -323,8 +341,8 @@ export function createStackScene(
     });
     const isScreenLit = target.focus <= 0;
     const dim = MathUtils.lerp(1, isScreenLit ? 1 : 0.34, current.open);
-    const level = screenMaterial.color.r + (dim - screenMaterial.color.r) * ease;
-    screenMaterial.color.setScalar(level);
+    screenLevel += (dim - screenLevel) * ease;
+    screenMaterial.color.setScalar(screenLevel * getScreenDip());
   }
 
   function showScreen(index: number) {
@@ -344,12 +362,13 @@ export function createStackScene(
     );
     tilt.rotation.set(pointer.easedY * 0.12 + spin.pitch * current.orb, pointer.easedX * 0.2, 0);
     sheenTexture.offset.x = device.rotation.y * 0.55 + pointer.easedX * 0.25 + 0.2;
-    const drift = isStill ? 0 : Math.sin(time * 0.7) * 0.045;
+    const driftAmount = motion !== 'full' ? 0 : isLight ? current.orb : 1;
+    const drift = Math.sin(time * 0.7) * 0.045 * driftAmount;
     tilt.position.set(current.x, current.y + drift, 0);
     tilt.scale.setScalar(current.scale);
     orb.group.position.copy(tilt.position);
     orb.group.rotation.y = spin.yaw * 0.4 * current.orb;
-    orb.update(current.scale * ORB_RADIUS, current.orb, time, accent);
+    orb.update(current.scale * ORB_RADIUS, current.orb, motion === 'gentle' ? 0 : time, accent);
   }
 
   function reportLabels() {
@@ -389,8 +408,22 @@ export function createStackScene(
     renderer.setPixelRatio(pixelRatio);
   }
 
+  function canRest(now: number): boolean {
+    const isGlassWorldTurning = motion === 'full' && current.orb > 0.01;
+    return isLight && now > awakeUntil && !isGlassWorldTurning && !spin.isHeld;
+  }
+
+  function wake() {
+    awakeUntil = performance.now() + REST_AFTER_MS;
+    if (!isActive || !isAsleep) return;
+    isAsleep = false;
+    lastFrameAt = 0;
+    frameId = requestAnimationFrame(renderFrame);
+  }
+
   function renderFrame(now: number) {
-    if (isActive) frameId = requestAnimationFrame(renderFrame);
+    isAsleep = canRest(now);
+    if (isActive && !isAsleep) frameId = requestAnimationFrame(renderFrame);
     const elapsed = Math.min(80, lastFrameAt ? now - lastFrameAt : 16);
     lastFrameAt = now;
     if (elapsed < 80) protectFrameRate(elapsed);
@@ -406,32 +439,43 @@ export function createStackScene(
   function resize() {
     const { clientWidth, clientHeight } = canvas;
     if (!clientWidth || !clientHeight) return;
-    pixelRatio = Math.min(window.devicePixelRatio, 1.8);
+    // A phone reports a new window size each time its address bar moves. The canvas is the same.
+    if (isLight && clientWidth === drawnWidth && clientHeight === drawnHeight) return;
+    drawnWidth = clientWidth;
+    drawnHeight = clientHeight;
+    pixelRatio = Math.min(
+      window.devicePixelRatio,
+      isLight ? MAX_PIXEL_RATIO_LIGHT : MAX_PIXEL_RATIO,
+    );
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
     camera.updateProjectionMatrix();
+    wake();
   }
   resize();
 
   return {
     setPose(pose) {
       Object.assign(target, pose);
+      wake();
     },
     settle() {
       Object.assign(current, target);
+      wake();
       plates.forEach((plate, index) => {
         plate.light = target.focus < 0 || target.focus === index + 1 ? 1 : 0.16;
       });
       accent.copy(accents[MathUtils.clamp(Math.round(target.screen), 0, accents.length - 1)]);
     },
     setPointer(x, y) {
-      if (isStill) return;
+      if (motion !== 'full') return;
       pointer.x = x;
       pointer.y = y;
     },
     drag(x, y) {
-      if (isStill) return;
+      if (motion === 'still') return;
+      wake();
       spin.isHeld = true;
       spin.speed = x * 3.4;
       spin.yaw += spin.speed;
@@ -439,11 +483,14 @@ export function createStackScene(
     },
     release() {
       spin.isHeld = false;
+      wake();
     },
     setActive(nextActive) {
       if (nextActive === isActive) return;
       isActive = nextActive;
       lastFrameAt = 0;
+      isAsleep = false;
+      awakeUntil = performance.now() + REST_AFTER_MS;
       if (isActive) frameId = requestAnimationFrame(renderFrame);
       else cancelAnimationFrame(frameId);
     },

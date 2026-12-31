@@ -108,7 +108,7 @@ export function ProjectStage({
 
         <div
           inert={!isClosed}
-          className={`absolute inset-0 transition-[opacity,transform] duration-700 ease-land ${isClosed ? '' : '-translate-y-6 opacity-0'}`}
+          className={`stage-words absolute inset-0 transition-[opacity,transform] duration-700 ease-land ${isClosed ? '' : '-translate-y-6 opacity-0'}`}
         >
           <div className="shell flex h-full flex-col justify-end gap-6 pb-8 md:gap-0 md:pb-8">
             <h1
@@ -138,7 +138,7 @@ export function ProjectStage({
         </div>
 
         <div
-          className={`absolute inset-0 transition-[opacity,transform] ease-land ${isClosed ? 'pointer-events-none translate-y-6 opacity-0 duration-500' : 'delay-200 duration-[1200ms]'}`}
+          className={`stage-words absolute inset-0 transition-[opacity,transform] ease-land ${isClosed ? 'pointer-events-none translate-y-6 opacity-0 duration-500' : 'delay-200 duration-[1200ms]'}`}
         >
           <div className="shell grid-page h-full content-end pb-[7svh] lg:content-center lg:pb-0">
             <div className="grid gap-4 md:gap-6 lg:col-span-4 lg:col-start-9">
