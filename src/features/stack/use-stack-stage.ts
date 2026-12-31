@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { StackScene } from './scene/create-stack-scene';
 import { getMotionMode, isTouchScreen } from './motion-mode';
-import { blendPoses, restAtStops, withoutSpins } from './scroll-stops';
+import { blendPoses, restAtStops } from './scroll-stops';
 import type { LabelPosition, LayerKind, StackPose, StackScreen } from './stack.types';
 
 interface StackStageOptions {
@@ -40,10 +40,7 @@ export function useStackStage(options: StackStageOptions): StackStage {
     const canvas = canvasRef.current;
     if (!track || !canvas) return;
     const motion = getMotionMode();
-    const readPoses = () => {
-      const poses = getPoses(window.innerWidth / window.innerHeight < 0.9);
-      return motion === 'gentle' ? withoutSpins(poses) : poses;
-    };
+    const readPoses = () => getPoses(window.innerWidth / window.innerHeight < 0.9);
 
     let stage: StackScene | undefined;
     let isCancelled = false;

@@ -13,14 +13,6 @@ export function restAtStops(progress: number): number {
   return stop + smooth((progress - stop - REST) / (1 - REST * 2));
 }
 
-/** Keeps every pose facing the same way, but takes out the full turns between them. */
-export function withoutSpins(poses: StackPose[]): StackPose[] {
-  return poses.map((pose) => ({
-    ...pose,
-    turn: Math.atan2(Math.sin(pose.turn), Math.cos(pose.turn)),
-  }));
-}
-
 export function blendPoses(poses: StackPose[], position: number): StackPose {
   const from = poses[Math.min(poses.length - 1, Math.max(0, Math.floor(position)))];
   const to = poses[Math.min(poses.length - 1, Math.max(0, Math.floor(position) + 1))];

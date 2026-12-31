@@ -15,14 +15,14 @@ export const asambodo: Project = {
   device: 'talk',
   links: [{ label: 'Open Asambodo', href: 'https://asambodo.vercel.app' }],
   brief:
-    'I needed a CV and could not find a clean, free builder, and a friend had the same problem. So I built one that interviews you like the person at a cyber café would, then writes the CV from your own facts. It has 200 designs, exports PDF and Word, and checks in code that nothing was made up.',
+    'I needed a CV and could not find a clean, free builder, and a friend had the same problem. So I built one that interviews you like the person at a cyber café would, then writes the CV from your own facts. It has 300 designs, exports PDF and Word, and checks in code that nothing was made up.',
   problem: [
     'I was trying to make my own CV. Every site that looked good asked for money at the download button, and the free ones looked free. A friend was looking for one too, and could not find it either.',
     'Many people who need a CV are not technical at all. They walk into a cyber café, describe themselves out loud, and pay someone to type it up. The hard part was never the typing. It was knowing what to say and how to structure it.',
   ],
   overview: [
     'Asambodo replaces the cyber café. You talk, type, or upload an old CV, in any order. It asks up to five follow-up questions about what you left out, such as dates or years of experience, and you can skip any of them. Then it writes the CV.',
-    'You choose from 200 designs with a live preview, edit any line on the page, tailor the CV to a specific job advert, and download it. The person always has the last word before anything is printed.',
+    'You choose from 300 designs with a live preview, edit any line on the page, tailor the CV to a specific job advert, and download it. The person always has the last word before anything is printed.',
   ],
   features: [
     {
@@ -34,7 +34,7 @@ export const asambodo: Project = {
       body: 'Paste a messy job page and get a rewritten CV, the keywords you match, the ones you are missing, and a cover letter.',
     },
     {
-      title: '200 designs',
+      title: '300 designs',
       body: 'Marked as either safe for hiring software or creative, so nobody picks a beautiful layout that a machine cannot read.',
     },
     {
@@ -132,10 +132,10 @@ export const asambodo: Project = {
       after: 'Your own words decide what is true',
     },
     {
-      title: 'Two hundred designs that are really different',
+      title: 'Three hundred designs that are really different',
       problem:
-        'It is easy to claim 200 templates by changing the colour of ten. I wanted every pair to be visibly different.',
-      cause: 'Nobody can compare nearly 20,000 pairs by eye.',
+        'It is easy to claim 300 templates by changing the colour of ten. I wanted every pair to be visibly different.',
+      cause: 'Nobody can compare nearly 45,000 pairs by eye.',
       fix: 'I built a template engine from structures, themes and parts, then an automatic look-alike check that scores every pair and fails the build if two are too close. It had one flaw: broken pages score as very different. So I still review the full contact sheet by eye before a design goes in.',
     },
   ],
@@ -151,12 +151,12 @@ export const asambodo: Project = {
         'Tailoring from an uploaded file currently makes two AI requests. I would merge them into one, so it is faster and uses less of the free allowance.',
     },
   ],
-  standing: 'Live and free to use, with 200 designs in the gallery.',
+  standing: 'Live and free to use, with 300 designs in the gallery.',
   screens: [
     {
       file: 'gallery',
       alt: 'A wall of different CV designs from Asambodo',
-      caption: 'A few of the 200 designs, each checked against every other',
+      caption: 'A few of the 300 designs, each checked against every other',
       frame: 'plain',
       width: 1440,
       height: 1004,

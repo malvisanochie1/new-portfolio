@@ -302,16 +302,8 @@ export function createStackScene(
   let pixelRatio = 1;
   let awakeUntil = 0;
   let isAsleep = false;
-  let screenLevel = 1;
   let drawnWidth = 0;
   let drawnHeight = 0;
-
-  /** Without spins, the screen dims and wakes again to hide the moment its picture changes. */
-  function getScreenDip(): number {
-    if (motion !== 'gentle') return 1;
-    const fromChange = Math.abs(current.screen - Math.floor(current.screen) - 0.5);
-    return MathUtils.smoothstep(fromChange, 0.02, 0.3);
-  }
 
   function placeLayers(ease: number) {
     const count = plates.length;
@@ -341,8 +333,8 @@ export function createStackScene(
     });
     const isScreenLit = target.focus <= 0;
     const dim = MathUtils.lerp(1, isScreenLit ? 1 : 0.34, current.open);
-    screenLevel += (dim - screenLevel) * ease;
-    screenMaterial.color.setScalar(screenLevel * getScreenDip());
+    const level = screenMaterial.color.r + (dim - screenMaterial.color.r) * ease;
+    screenMaterial.color.setScalar(level);
   }
 
   function showScreen(index: number) {

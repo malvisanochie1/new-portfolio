@@ -1,6 +1,6 @@
 /**
  * `full`: everything moves.
- * `gentle`: a phone that asks for less motion. The device still follows the finger, without spins.
+ * `gentle`: a phone that asks for less motion. The device turns only with the finger, and words fade.
  * `still`: any other screen that asks for less motion. One picture per stop.
  */
 export type MotionMode = 'full' | 'gentle' | 'still';
