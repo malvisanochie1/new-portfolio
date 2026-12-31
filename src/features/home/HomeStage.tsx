@@ -44,7 +44,7 @@ const APPROACH_FOCUS = [0, 3, 4, -1];
 const WORDMARK = 'Malvis';
 const FACTS = [
   { label: 'Role', value: 'Front end, full stack' },
-  { label: 'Base', value: 'Port Harcourt, Asaba' },
+  { label: 'Base', value: 'Port Harcourt' },
   { label: 'Mode', value: 'Remote' },
 ];
 const FIRST_PROJECT_STOP = approach.length + 1;

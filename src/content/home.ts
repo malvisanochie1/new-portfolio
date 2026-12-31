@@ -32,7 +32,7 @@ export const approach = [
 
 export const toolkit = [
   { area: 'Web', tools: 'TypeScript, React, Next.js, Tailwind CSS, Three.js' },
-  { area: 'Backend', tools: 'Node.js, Express, Hono, Python, FastAPI' },
+  { area: 'Backend', tools: 'Node.js, Express, Hono, FastAPI' },
   { area: 'Data', tools: 'PostgreSQL, Supabase, Prisma, Drizzle' },
   { area: 'Mobile', tools: 'React Native and Expo, the side I am growing now' },
   { area: 'Running it', tools: 'Vercel, Cloudflare Workers, Docker, GitHub Actions' },

@@ -11,5 +11,5 @@ export const site = {
   github: 'https://github.com/malvisanochie1',
   instagram: 'https://www.instagram.com/malvis.softwareengineer/',
   tiktok: 'https://www.tiktok.com/@buildwithmalvis',
-  location: 'Port Harcourt and Asaba, Nigeria',
+  location: 'Port Harcourt, Nigeria',
 } as const;
